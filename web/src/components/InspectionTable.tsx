@@ -7,6 +7,7 @@ import { VerdictBadge } from "./VerdictBadge";
 import { SecondOpinionDiff } from "./SecondOpinionDiff";
 import { checkLabel, fmtMs, fmtTime, inspectionChip, secondOpinionSummary } from "./format";
 import { DEFECT_LABELS } from "../domain/taxonomy";
+import { Icon } from "./doodle";
 
 interface Props {
   rows: WithId<Inspection>[];
@@ -80,7 +81,7 @@ export function InspectionTable({ rows, skuNames, showBatch = true, fresh, initi
                 <tr id={`insp-${i.id}`} className={`${fresh?.has(i.id) ? "fresh" : ""}${isOpen ? " expanded" : ""}`}>
                   <td>
                     <button type="button" className="row-btn" aria-expanded={isOpen} onClick={() => toggle(i.id)} aria-label={`${isOpen ? "Hide" : "Show"} details for ${i.id}`}>
-                      {isOpen ? "▾" : "▸"}
+                      <Icon name="chevron" size={16} />
                     </button>
                   </td>
                   <td>{fmtTime(i.clientCreatedAt)}{i.hasPendingWrites ? <span className="faint"> (syncing)</span> : null}</td>

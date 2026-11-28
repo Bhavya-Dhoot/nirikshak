@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { api } from "../data";
 import { useApp } from "../hooks/app";
+import { Icon, Tag, type TagKind } from "./doodle";
 
 /** Chrome built-in model status chip with a Download button. */
 export function ModelStatus() {
@@ -15,7 +16,7 @@ export function ModelStatus() {
 
   const pct = m.progress == null ? null : Math.round(m.progress * 100);
   let text: string;
-  let kind = "neutral";
+  let kind: TagKind = "neutral";
   switch (m.availability) {
     case "available": text = "On-device model ready"; kind = "ondevice"; break;
     case "downloading": text = pct == null ? "Downloading model" : `Downloading model ${pct}%`; kind = "queued"; break;
@@ -26,17 +27,14 @@ export function ModelStatus() {
   }
   return (
     <div className="status-cluster" aria-label="Chrome on-device model">
-      <span className={`chip ${kind}`} role="status">
-        <i aria-hidden="true" />
-        {text}
-      </span>
+      <span role="status"><Tag kind={kind}>{text}</Tag></span>
       {m.availability === "downloading" && (
         <div className={`progress${pct == null ? " indeterminate" : ""}`} style={{ width: 90 }} role="progressbar" aria-label="Model download" aria-valuenow={pct ?? undefined} aria-valuemin={0} aria-valuemax={100}>
           <span style={pct == null ? undefined : { width: `${pct}%` }} />
         </div>
       )}
       {m.availability === "downloadable" && (
-        <button type="button" className="btn sm" onClick={download}>Download model</button>
+        <button type="button" className="btn sm" onClick={download}><Icon name="download" size={16} />Download model</button>
       )}
       {err && <span className="hint" role="alert" style={{ color: "var(--fail)" }}>{err}</span>}
     </div>

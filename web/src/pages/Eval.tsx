@@ -7,6 +7,7 @@ import { VerdictBadge } from "../components/VerdictBadge";
 import { PageHead } from "../components/States";
 import { fmtMs, fmtPct } from "../components/format";
 import { evalMarkdown, summarize } from "./evalSummary";
+import { Highlighter, Icon, WobblyBox } from "../components/doodle";
 
 type Mode = "preferred" | "cloud";
 const TITLE: Record<Mode, string> = { preferred: "On-device preferred", cloud: "Forced cloud" };
@@ -42,11 +43,11 @@ export default function Eval() {
     <>
       <PageHead title="Evaluation">Run the seed label images through the same router the app uses, once preferring the on-device model and once forcing the cloud. Results can be pasted into docs/RESULTS.md.</PageHead>
 
-      <div className="panel" style={{ marginBottom: 16 }}>
-        <div className="body">
+      <WobblyBox className="panel section-gap" seed="eval-controls">
+        <div className="body noborder">
           <div className="actions">
-            <button type="button" className="btn primary" disabled={!!running} onClick={() => void run("preferred")}>{running === "preferred" ? "Running" : "Run on-device preferred"}</button>
-            <button type="button" className="btn" disabled={!!running} onClick={() => void run("cloud")}>{running === "cloud" ? "Running" : "Run forced cloud"}</button>
+            <button type="button" className="btn primary" disabled={!!running} onClick={() => void run("preferred")}><Icon name="phone" size={17} />{running === "preferred" ? "Running" : "Run on-device preferred"}</button>
+            <button type="button" className="btn" disabled={!!running} onClick={() => void run("cloud")}><Icon name="cloud" size={17} />{running === "cloud" ? "Running" : "Run forced cloud"}</button>
             <button type="button" className="btn" disabled={!md || !!running} onClick={() => void copy()}>Copy as markdown</button>
             <span role="status" className="hint">{copied === "ok" ? "Copied. Paste it into docs/RESULTS.md." : copied === "fail" ? "Copy was blocked by the browser. Select the table text instead." : ""}</span>
           </div>
@@ -59,24 +60,24 @@ export default function Eval() {
           )}
           {err && <div className="callout warn" role="alert" style={{ color: "var(--fail)", marginTop: 12 }}>{err}</div>}
         </div>
-      </div>
+      </WobblyBox>
 
-      {!rows && !running && <div className="panel"><div className="state"><strong>No evaluation run yet</strong>Choose a run above. It takes a few seconds per ten labels.</div></div>}
+      {!rows && !running && <WobblyBox className="panel" seed="eval-empty"><div className="state"><Icon name="flask" size={30} /><strong>No evaluation run yet</strong>Choose a run above. It takes a few seconds per ten labels.</div></WobblyBox>}
 
       {s && rows && (
         <>
-          <div className="actions" role="tablist" aria-label="Run" style={{ marginBottom: 12 }}>
+          <div className="actions tabs" role="tablist" aria-label="Run">
             {(["preferred", "cloud"] as Mode[]).map((m) => (
               <button key={m} type="button" role="tab" aria-selected={view === m} className={`btn sm${view === m ? " primary" : ""}`} disabled={!results[m]} onClick={() => setView(m)}>{TITLE[m]}</button>
             ))}
           </div>
-          <div className="stats" style={{ marginBottom: 16 }}>
-            <div className="panel stat"><div className="l">Field accuracy</div><div className="n">{fmtPct(s.fieldAccuracy, 1)}</div><div className="s">{s.rows} labels, 8 fields each</div></div>
-            <div className="panel stat"><div className="l">Verdict accuracy</div><div className="n">{fmtPct(s.verdictAccuracy, 1)}</div><div className="s">{s.errors} errored</div></div>
-            <div className="panel stat"><div className="l">On-device latency</div><div className="n">{fmtMs(s.perPath.ON_DEVICE.medianMs)}</div><div className="s">P90 {fmtMs(s.perPath.ON_DEVICE.p90Ms)} · {s.perPath.ON_DEVICE.runs} runs</div></div>
-            <div className="panel stat"><div className="l">Cloud latency</div><div className="n">{fmtMs(s.perPath.IN_CLOUD.medianMs)}</div><div className="s">P90 {fmtMs(s.perPath.IN_CLOUD.p90Ms)} · {s.perPath.IN_CLOUD.runs} runs</div></div>
+          <div className="stats section-gap">
+            <WobblyBox className="panel stat" seed="e-field"><div className="l">Field accuracy</div><div className="n">{fmtPct(s.fieldAccuracy, 1)}</div><div className="s">{s.rows} labels, 8 fields each</div></WobblyBox>
+            <WobblyBox className="panel stat" seed="e-verdict"><div className="l">Verdict accuracy</div><div className="n"><Highlighter>{fmtPct(s.verdictAccuracy, 1)}</Highlighter></div><div className="s">{s.errors} errored</div></WobblyBox>
+            <WobblyBox className="panel stat" seed="e-dev"><div className="l">On-device latency</div><div className="n">{fmtMs(s.perPath.ON_DEVICE.medianMs)}</div><div className="s">P90 {fmtMs(s.perPath.ON_DEVICE.p90Ms)} · {s.perPath.ON_DEVICE.runs} runs</div></WobblyBox>
+            <WobblyBox className="panel stat" seed="e-cloud"><div className="l">Cloud latency</div><div className="n">{fmtMs(s.perPath.IN_CLOUD.medianMs)}</div><div className="s">P90 {fmtMs(s.perPath.IN_CLOUD.p90Ms)} · {s.perPath.IN_CLOUD.runs} runs</div></WobblyBox>
           </div>
-          <div className="panel table-wrap">
+          <WobblyBox className="panel" seed="e-table"><div className="table-wrap">
             <table>
               <thead><tr><th>File</th><th>SKU</th><th>Expected</th><th>Got</th><th>Failed checks</th><th className="num">Fields</th><th>Where it ran</th><th className="num">Latency</th></tr></thead>
               <tbody>{rows.map((r) => (
@@ -90,7 +91,7 @@ export default function Eval() {
                   <td className="num">{fmtMs(r.latencyMs)}</td>
                 </tr>))}</tbody>
             </table>
-          </div>
+          </div></WobblyBox>
         </>
       )}
     </>

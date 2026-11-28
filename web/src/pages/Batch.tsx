@@ -12,23 +12,24 @@ import { SecondOpinionDiff } from "../components/SecondOpinionDiff";
 import { SourceChip } from "../components/SourceChip";
 import { VerdictBadge } from "../components/VerdictBadge";
 import { EmptyState, ErrorState, LoadingState, PageHead } from "../components/States";
+import { Banner, HandLine, Highlighter, Icon, MarkerBar, Stamp, WobblyBox, axisCat, axisNum, gridProps, inkLine, tooltipStyle, type IconName, type StampTone } from "../components/doodle";
 import { checkLabel, fmtDateTime, fmtMs, fmtPct, fmtTime } from "../components/format";
 
 function BarsPanel({ title, data, empty }: { title: string; data: { name: string; value: number }[]; empty: string }) {
   return (
-    <section className="panel" aria-label={title}>
-      <header><h2>{title}</h2></header>
+    <WobblyBox as="section" className="panel" aria-label={title} seed={`bars-${title}`}>
+      <header><Banner as="h2" tone="section">{title}</Banner></header>
       <div className="body">
         {data.length === 0 ? <p className="muted">{empty}</p> : (
           <>
             <div className="chart-box" style={{ height: 30 + data.length * 34 }} aria-hidden="true">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={data} layout="vertical" margin={{ left: 8, right: 24, top: 4, bottom: 4 }}>
-                  <CartesianGrid horizontal={false} stroke="var(--line)" />
-                  <XAxis type="number" allowDecimals={false} tick={{ fill: "var(--muted)", fontSize: 12 }} stroke="var(--line-strong)" />
-                  <YAxis type="category" dataKey="name" width={150} tick={{ fill: "var(--ink)", fontSize: 12 }} stroke="var(--line-strong)" />
-                  <Tooltip cursor={{ fill: "var(--panel-2)" }} contentStyle={{ background: "var(--panel)", border: "1px solid var(--line-strong)", color: "var(--ink)" }} />
-                  <Bar dataKey="value" name="Packs" fill="var(--fail)" radius={[0, 3, 3, 0]} isAnimationActive={false} label={{ position: "right", fill: "var(--ink)", fontSize: 12 }} />
+                  <CartesianGrid horizontal={false} {...gridProps} />
+                  <XAxis type="number" allowDecimals={false} tick={axisNum} stroke={inkLine} />
+                  <YAxis type="category" dataKey="name" width={150} tick={axisCat} stroke={inkLine} />
+                  <Tooltip cursor={{ fill: "var(--marker-1)" }} contentStyle={tooltipStyle} />
+                  <Bar dataKey="value" name="Packs" fill="var(--stamp-fail)" shape={<MarkerBar />} isAnimationActive={false} label={{ position: "right", fill: "var(--ink)", fontSize: 12, fontFamily: "var(--font-data)" }} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -36,9 +37,15 @@ function BarsPanel({ title, data, empty }: { title: string; data: { name: string
           </>
         )}
       </div>
-    </section>
+    </WobblyBox>
   );
 }
+
+const STATUS_STAMP: Record<string, { tone: StampTone; icon: IconName; en: string; hi: string }> = {
+  hold: { tone: "fail", icon: "bang", en: "HOLD", hi: "रोका" },
+  released: { tone: "pass", icon: "check", en: "RELEASED", hi: "जारी" },
+  open: { tone: "neutral", icon: "pencil", en: "OPEN", hi: "खुला" },
+};
 
 export default function Batch() {
   const { batchId = "" } = useParams();
@@ -102,7 +109,10 @@ export default function Batch() {
         title={`Batch ${batchId}`}
         actions={
           <>
-            <span className={`status-pill ${b.status}`} role="status">{b.status === "hold" ? "On hold" : b.status === "released" ? "Released" : "Open"}</span>
+            <span role="status" style={{ padding: "0 6px" }}>
+              <Stamp key={b.status} {...(STATUS_STAMP[b.status] ?? STATUS_STAMP.open!)} size="md" seed={b.status} />
+              <span className="sr-only">{b.status === "hold" ? "On hold" : b.status === "released" ? "Released" : "Open"}</span>
+            </span>
             <button type="button" className="btn danger" disabled={statusBusy || b.status === "hold"} onClick={() => void setStatus("hold")}>Hold batch</button>
             <button type="button" className="btn" disabled={statusBusy || b.status === "released"} onClick={() => void setStatus("released")}>Release batch</button>
           </>
@@ -113,20 +123,20 @@ export default function Batch() {
       </PageHead>
       {statusErr && <p className="callout warn" role="alert" style={{ color: "var(--fail)" }}>{statusErr}</p>}
 
-      <div className="stats" style={{ marginBottom: 16 }}>
-        <div className="panel stat"><div className="l">Pass rate</div><div className="n">{fmtPct(passRate)}</div><div className="s">{b.passCount} of {b.passCount + b.failCount + b.reviewCount} packs</div></div>
-        <div className="panel stat"><div className="l">Failed / फेल</div><div className="n" style={{ color: "var(--fail)" }}>{b.failCount}</div><div className="s">CAPA triggers at {threshold}</div></div>
-        <div className="panel stat"><div className="l">Review / जाँचें</div><div className="n" style={{ color: "var(--review)" }}>{b.reviewCount}</div><div className="s">need a human look</div></div>
-        <div className="panel stat"><div className="l">Second opinions</div><div className="n">{withSecond.length}</div><div className="s">{withSecond.filter((r) => r.secondOpinion?.status === "queued").length} waiting for cloud</div></div>
+      <div className="stats section-gap">
+        <WobblyBox className="panel stat" seed="b-pass"><div className="l">Pass rate</div><div className="n">{fmtPct(passRate)}</div><div className="s">{b.passCount} of {b.passCount + b.failCount + b.reviewCount} packs</div></WobblyBox>
+        <WobblyBox className="panel stat" seed="b-fail"><div className="l">Failed / फेल</div><div className="n" style={{ color: "var(--fail)" }}>{b.failCount > 0 ? <Highlighter>{b.failCount}</Highlighter> : b.failCount}</div><div className="s">CAPA triggers at {threshold}</div></WobblyBox>
+        <WobblyBox className="panel stat" seed="b-review"><div className="l">Review / जाँचें</div><div className="n" style={{ color: "var(--review)" }}>{b.reviewCount}</div><div className="s">need a human look</div></WobblyBox>
+        <WobblyBox className="panel stat" seed="b-second"><div className="l">Second opinions</div><div className="n">{withSecond.length}</div><div className="s">{withSecond.filter((r) => r.secondOpinion?.status === "queued").length} waiting for cloud</div></WobblyBox>
       </div>
 
-      <div className="grid two" style={{ marginBottom: 16 }}>
+      <div className="grid two section-gap">
         <BarsPanel title="Failures by defect class" data={toData(byDefect)} empty="No failed packs in this batch." />
         <BarsPanel title="Failures by failed check" data={toData(byCheck)} empty="No failed checks in this batch." />
       </div>
 
-      <section className="panel" style={{ marginBottom: 16 }} aria-label="Timeline">
-        <header><h2>Timeline</h2><span className="hint">{rows.length ? `${fmtTime(t0)} to ${fmtTime(t1)}` : ""}</span></header>
+      <WobblyBox as="section" className="panel section-gap" aria-label="Timeline" seed="b-timeline">
+        <header><Banner as="h2" tone="section">Timeline</Banner><span className="hint">{rows.length ? `${fmtTime(t0)} to ${fmtTime(t1)}` : ""}</span></header>
         <div className="body">
           {rows.length === 0 ? <p className="muted">No inspections yet.</p> : (
             <div className="timeline" role="img" aria-label={`${total} inspections: ${b.passCount} pass, ${b.failCount} fail, ${b.reviewCount} review`}>
@@ -134,8 +144,9 @@ export default function Batch() {
                 <div className="lane" key={v}>
                   <span className="hint">{label}</span>
                   <div className="track">
+                    <HandLine seed={`lane-${v}`} />
                     {rows.filter((r) => r.verdict === v).map((r) => (
-                      <span key={r.id} className={`dot ${cls}`} style={{ left: `${total === 1 ? 50 : ((r.clientCreatedAt - t0) / span) * 100}%` }} title={`${fmtTime(r.clientCreatedAt)} ${r.id}`} />
+                      <span key={r.id} className={`dot ${cls}`} style={{ left: `${total === 1 ? 50 : 3 + ((r.clientCreatedAt - t0) / span) * 94}%` }} title={`${fmtTime(r.clientCreatedAt)} ${r.id}`}><Icon name={v === "PASS" ? "check" : v === "FAIL" ? "cross" : "eye"} size={12} strokeWidth={3} /></span>
                     ))}
                   </div>
                 </div>
@@ -143,11 +154,11 @@ export default function Batch() {
             </div>
           )}
         </div>
-      </section>
+      </WobblyBox>
 
-      <section className="panel" style={{ marginBottom: 16 }} aria-label="CAPA">
+      <WobblyBox as="section" className="panel section-gap" aria-label="CAPA" seed="b-capa">
         <header>
-          <h2>CAPA</h2>
+          <Banner as="h2" tone="section">CAPA</Banner>
           <button type="button" className="btn primary" disabled={genBusy || failures.length === 0} onClick={() => void generate()}>
             {genBusy ? "Asking the cloud model" : "Generate CAPA"}
           </button>
@@ -174,11 +185,11 @@ export default function Batch() {
               </table></div>
             )}
         </div>
-      </section>
+      </WobblyBox>
 
       {withSecond.length > 0 && (
-        <section className="panel" style={{ marginBottom: 16 }} aria-label="Second opinions">
-          <header><h2>Second opinions: device vs cloud</h2><span className="hint">The device verdict is never overwritten.</span></header>
+        <WobblyBox as="section" className="panel section-gap" aria-label="Second opinions" seed="b-second-opinions">
+          <header><Banner as="h2" tone="section">Second opinions: device vs cloud</Banner><span className="hint">The device verdict is never overwritten.</span></header>
           <div className="body stack">
             {withSecond.map((r) => (
               <details key={r.id}>
@@ -191,16 +202,16 @@ export default function Batch() {
               </details>
             ))}
           </div>
-        </section>
+        </WobblyBox>
       )}
 
-      <section className="panel" aria-label="Inspections">
-        <header><h2>Inspections</h2><span className="hint">{total} total · avg on-device latency {fmtMs(avg(rows.filter((r) => r.inferenceSource === "ON_DEVICE").map((r) => r.latencyMs)))}</span></header>
+      <WobblyBox as="section" className="panel" aria-label="Inspections" seed="b-inspections">
+        <header><Banner as="h2" tone="section">Inspections</Banner><span className="hint">{total} total · avg on-device latency {fmtMs(avg(rows.filter((r) => r.inferenceSource === "ON_DEVICE").map((r) => r.latencyMs)))}</span></header>
         {insp.loading && !insp.data ? <LoadingState label="Loading inspections" />
           : insp.error ? <ErrorState error={insp.error} onRetry={insp.retry} />
           : rows.length === 0 ? <EmptyState title="No inspections for this batch yet" />
           : <InspectionTable rows={rows} skuNames={skuNames} showBatch={false} initiallyOpen={focus} />}
-      </section>
+      </WobblyBox>
       {session?.role !== "supervisor" && <p className="hint">You joined as {session?.role}. Hold and release are meant for supervisors.</p>}
     </>
   );

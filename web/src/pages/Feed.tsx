@@ -7,13 +7,19 @@ import { useLive } from "../hooks/useLive";
 import { useApp } from "../hooks/app";
 import { InspectionTable } from "../components/InspectionTable";
 import { EmptyState, ErrorState, LoadingState, PageHead } from "../components/States";
+import { Icon, NumberCircle, Stamp, Tag, WobblyBox, type IconName, type StampTone } from "../components/doodle";
 
-const COUNTERS: { key: "pass" | "fail" | "review" | "queued"; label: string; color: string; verdict?: Verdict }[] = [
-  { key: "pass", label: "Pass / पास", color: "var(--pass)", verdict: "PASS" },
-  { key: "fail", label: "Fail / फेल", color: "var(--fail)", verdict: "FAIL" },
-  { key: "review", label: "Review / जाँचें", color: "var(--review)", verdict: "NEEDS_REVIEW" },
-  { key: "queued", label: "Queued for cloud", color: "var(--queued)" },
+const COUNTERS: { key: "pass" | "fail" | "review" | "queued"; label: string; tone: "pass" | "fail" | "review" | "ink"; icon: IconName; verdict?: Verdict }[] = [
+  { key: "pass", label: "Pass / पास", tone: "pass", icon: "check", verdict: "PASS" },
+  { key: "fail", label: "Fail / फेल", tone: "fail", icon: "cross", verdict: "FAIL" },
+  { key: "review", label: "Review / जाँचें", tone: "review", icon: "eye", verdict: "NEEDS_REVIEW" },
+  { key: "queued", label: "Queued for cloud", tone: "ink", icon: "hourglass" },
 ];
+const STATUS: Record<string, { tone: StampTone; icon: IconName; en: string; hi: string }> = {
+  hold: { tone: "fail", icon: "bang", en: "HOLD", hi: "रोका" },
+  released: { tone: "pass", icon: "check", en: "RELEASED", hi: "जारी" },
+  open: { tone: "neutral", icon: "pencil", en: "OPEN", hi: "खुला" },
+};
 
 export default function Feed() {
   const { online } = useApp();
@@ -55,14 +61,14 @@ export default function Feed() {
 
   return (
     <>
-      <PageHead title="Live feed" actions={<span className="chip neutral" role="status"><i aria-hidden="true" />{online ? "Live" : "Offline, showing saved data"}</span>}>
+      <PageHead title="Live feed" actions={<span role="status"><Tag kind="neutral" icon="sync">{online ? "Live" : "Offline, showing saved data"}</Tag></span>}>
         Every inspection from every line, newest first. New rows are highlighted briefly.
       </PageHead>
 
-      <section aria-label="Batches" style={{ marginBottom: 14 }}>
+      <section aria-label="Batches" style={{ marginBottom: 22 }}>
         {batches.data && batches.data.length > 0 && (
-          <div className="table-wrap panel">
-            <table>
+          <WobblyBox as="div" className="panel" seed="feed-batches">
+          <div className="table-wrap"><table>
               <thead><tr><th>Batch</th><th>Line / shift</th><th>SKU</th><th>Status</th><th className="num">Pass</th><th className="num">Fail</th><th className="num">Review</th></tr></thead>
               <tbody>
                 {batches.data.map((b) => (
@@ -70,26 +76,27 @@ export default function Feed() {
                     <td><Link to={`/batch/${b.id}`}>{b.id}</Link></td>
                     <td>{b.line} / {b.shift}</td>
                     <td>{skuNames[b.skuId] ?? b.skuId}</td>
-                    <td><span className={`status-pill ${b.status}`}>{b.status === "hold" ? "On hold" : b.status === "released" ? "Released" : "Open"}</span></td>
+                    <td><Stamp {...(STATUS[b.status] ?? STATUS.open!)} size="sm" /><span className="sr-only">{b.status === "hold" ? "On hold" : b.status === "released" ? "Released" : "Open"}</span></td>
                     <td className="num">{b.passCount}</td><td className="num">{b.failCount}</td><td className="num">{b.reviewCount}</td>
                   </tr>
                 ))}
               </tbody>
-            </table>
-          </div>
+            </table></div>
+          </WobblyBox>
         )}
         {batches.error && !insp.error && <ErrorState error={batches.error} onRetry={batches.retry} />}
       </section>
 
       <div className="counters" role="group" aria-label="Filter by verdict">
         {COUNTERS.map((c) => (
-          <button
-            key={c.key} type="button" className="counter" style={{ ["--c" as string]: c.color }}
+          <WobblyBox
+            as="button" key={c.key} type="button" className="counter" seed={`counter-${c.key}`}
             aria-pressed={c.verdict ? verdict === c.verdict : undefined}
             onClick={() => c.verdict && setVerdict(verdict === c.verdict ? "" : c.verdict)}
           >
-            <span className="n">{counts[c.key]}</span><span className="l">{c.label}</span>
-          </button>
+            <NumberCircle tone={c.tone} seed={`n-${c.key}`}>{counts[c.key]}</NumberCircle>
+            <span className="l"><Icon name={c.icon} size={17} strokeWidth={2.4} />{c.label}</span>
+          </WobblyBox>
         ))}
       </div>
 
@@ -109,13 +116,13 @@ export default function Feed() {
         {(line || sku || verdict) && <button type="button" className="btn" onClick={() => { setLine(""); setSku(""); setVerdict(""); }}>Clear filters</button>}
       </div>
 
-      <div className="panel">
+      <WobblyBox as="div" className="panel" seed="feed-live">
         {insp.loading && !insp.data ? <LoadingState label="Loading inspections" />
           : insp.error && !insp.data ? <ErrorState error={insp.error} onRetry={insp.retry} />
           : all.length === 0 ? <EmptyState title="No inspections yet">Scan a pack on a phone and it appears here within seconds.</EmptyState>
           : rows.length === 0 ? <EmptyState title="Nothing matches these filters">Clear a filter to see more inspections.</EmptyState>
           : <InspectionTable rows={rows} skuNames={skuNames} fresh={fresh} />}
-      </div>
+      </WobblyBox>
       {insp.error && insp.data && <p className="hint" role="alert" style={{ color: "var(--fail)" }}>Live updates stopped: {insp.error.message}</p>}
     </>
   );
