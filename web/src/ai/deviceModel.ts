@@ -12,6 +12,13 @@ export const DEVICE_CREATE_OPTIONS = {
   expectedOutputs: [{ type: "text", languages: ["en"] }],
 };
 
+/** Text-only options: the base model the console needs. Image input is checked per call by the router,
+ *  so a Chrome without multimodal input still downloads and uses the model for text tasks (T2, T5). */
+export const TEXT_CREATE_OPTIONS = {
+  expectedInputs: DEVICE_CREATE_OPTIONS.expectedInputs.slice(0, 1),
+  expectedOutputs: DEVICE_CREATE_OPTIONS.expectedOutputs,
+};
+
 export function mapAvailability(raw: string | undefined): Availability {
   switch (raw) {
     case "available":
@@ -34,7 +41,7 @@ export async function readAvailability(): Promise<Availability> {
   const lm = chromeLM();
   if (!lm) return "unsupported";
   try {
-    return mapAvailability(await lm.availability(DEVICE_CREATE_OPTIONS));
+    return mapAvailability(await lm.availability(TEXT_CREATE_OPTIONS));
   } catch {
     return "unknown";
   }

@@ -6,7 +6,7 @@ import { addDoc, collection, doc, getDocFromCache, serverTimestamp, setDoc } fro
 import type { DeviceModelState, RouterRun } from "../data/api";
 import { getServices } from "../data/firebase";
 import type { InferenceSource, Mode, Reason, Task } from "../domain/models";
-import { DEVICE_CREATE_OPTIONS, refreshDeviceState, setDownloadProgress } from "./deviceModel";
+import { DEVICE_CREATE_OPTIONS, refreshDeviceState, setDownloadProgress, TEXT_CREATE_OPTIONS } from "./deviceModel";
 import { bytesSentToCloud, mapInferenceSource, modelLabel } from "./inferenceSource";
 import { decide, onSchemaFailure, type RoutingConfig } from "./routingPolicy";
 import { cloudSchema, onDeviceSchema, type SchemaTask } from "./schemas";
@@ -200,7 +200,7 @@ export async function runTask<T>(req: TaskRequest<T>, ctx: RouterCtx): Promise<R
 export async function downloadDeviceModel(): Promise<void> {
   const model = getGenerativeModel(getAi(), {
     mode: InferenceMode.PREFER_ON_DEVICE,
-    onDeviceParams: { createOptions: DEVICE_CREATE_OPTIONS as never },
+    onDeviceParams: { createOptions: TEXT_CREATE_OPTIONS as never },
   });
   setDownloadProgress(0);
   try {

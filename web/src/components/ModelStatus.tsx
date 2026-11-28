@@ -20,8 +20,8 @@ export function ModelStatus() {
     case "available": text = "On-device model ready"; kind = "ondevice"; break;
     case "downloading": text = pct == null ? "Downloading model" : `Downloading model ${pct}%`; kind = "queued"; break;
     case "downloadable": text = "On-device model not downloaded"; kind = "queued"; break;
-    case "unsupported":
-    case "unavailable": text = "No on-device model. Using cloud."; kind = "nolocal"; break;
+    case "unsupported": text = "No built-in AI in this browser. Using cloud."; kind = "nolocal"; break;
+    case "unavailable": text = "Chrome has no on-device model for this device. Using cloud."; kind = "nolocal"; break;
     default: text = "Checking on-device model"; break;
   }
   return (
