@@ -1,8 +1,20 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    // data layer
+    alias(libs.plugins.google.services)
+    alias(libs.plugins.ksp)
 }
+
+// data layer: App Check debug token from local.properties (never committed)
+val localProps = Properties().apply {
+    val f = rootProject.file("local.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+val appCheckDebugToken: String = localProps.getProperty("appcheck.debugToken", "")
 
 val seedAssetsDir = layout.buildDirectory.dir("generated/seedAssets")
 
@@ -24,12 +36,24 @@ android {
         versionName = "0.1.0"
     }
 
+    // data layer: the debug token is compiled into debug builds only. The App Check debug AAR reads the string resource
+    // firebase_app_check_debug_token (debuggable builds only) as its secret, so no runtime pre-seeding is needed.
+    buildTypes {
+        debug {
+            buildConfigField("String", "APPCHECK_DEBUG_TOKEN", "\"${appCheckDebugToken}\"")
+            if (appCheckDebugToken.isNotEmpty()) resValue("string", "firebase_app_check_debug_token", appCheckDebugToken)
+        }
+        release {
+            buildConfigField("String", "APPCHECK_DEBUG_TOKEN", "\"\"")
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true; resValues = true }
 
     sourceSets["main"].assets.directories.addAll(
         listOf("../../shared", seedAssetsDir.get().asFile.absolutePath)
@@ -71,4 +95,19 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.compose.material.icons.extended)
     // --- end UI agent additions ---
+
+    // --- data layer: Firebase AI Logic hybrid, Firestore, Auth, Remote Config, App Check ---
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.ai)
+    implementation(libs.firebase.ai.ondevice)
+    ksp(libs.firebase.ai.ksp)
+    implementation(libs.firebase.firestore)
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.config)
+    implementation(libs.firebase.appcheck.playintegrity)
+    debugImplementation(libs.firebase.appcheck.debug)
+    implementation(libs.mlkit.genai.common)
+    implementation(libs.androidx.lifecycle.process)
+    implementation(libs.kotlinx.coroutines.play.services)
+    // --- end data layer ---
 }
