@@ -38,10 +38,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.filled.PhotoLibrary
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -80,7 +76,22 @@ import app.nirikshak.ui.components.EmptyView
 import app.nirikshak.ui.components.SourceChip
 import app.nirikshak.ui.components.VerdictBadge
 import app.nirikshak.ui.components.displaySource
-import app.nirikshak.ui.theme.NkColors
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.Role
+import app.nirikshak.ui.doodle.DoodleIcons
+import app.nirikshak.ui.doodle.StickyNote
+import app.nirikshak.ui.doodle.dotGrid
+import app.nirikshak.ui.doodle.waveLinePath
+import app.nirikshak.ui.doodle.wobblyBorder
+import app.nirikshak.ui.doodle.wobblyCircle
+import app.nirikshak.ui.doodle.wobblyRectPath
+import app.nirikshak.ui.theme.Nk
 import java.util.concurrent.Executors
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
@@ -88,10 +99,11 @@ import java.util.concurrent.Executors
 fun InspectScreen(graph: AppGraph, busy: Boolean, onImage: (Bitmap, InspectContext) -> Unit, onGoSetup: () -> Unit) {
     val sel by graph.selection.collectAsStateWithLifecycle()
     val ctx = sel
+    val nk = Nk.palette
     if (ctx == null) {
         EmptyView(
             "Pick a line, SKU and batch first", "Inspect needs to know which batch the pack belongs to.",
-            icon = Icons.Filled.CameraAlt, actionLabel = "Go to Setup", onAction = onGoSetup,
+            icon = DoodleIcons.Camera, actionLabel = "Go to Setup", onAction = onGoSetup,
         )
         return
     }
@@ -123,23 +135,23 @@ fun InspectScreen(graph: AppGraph, busy: Boolean, onImage: (Bitmap, InspectConte
 
     var imageCapture by remember { mutableStateOf<ImageCapture?>(null) }
 
-    Box(Modifier.fillMaxSize().background(Color.Black)) {
+    Box(Modifier.fillMaxSize().background(if (hasPermission) Color.Black else nk.paper)) {
         if (hasPermission) {
             CameraPreview(onReady = { imageCapture = it })
             FrameGuide()
         } else {
             Column(
-                Modifier.fillMaxSize().padding(24.dp).padding(bottom = 140.dp),
+                Modifier.fillMaxSize().dotGrid(nk.dot).padding(24.dp).padding(top = 60.dp, bottom = 150.dp),
                 verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Icon(Icons.Filled.Warning, null, Modifier.size(48.dp), tint = NkColors.Queued)
+                Icon(DoodleIcons.Warning, null, Modifier.size(56.dp), tint = nk.stampReview)
                 Spacer(Modifier.height(12.dp))
-                Text("Camera permission needed", style = MaterialTheme.typography.titleLarge, color = Color.White, fontWeight = FontWeight.Bold)
+                Text("Camera permission needed", style = MaterialTheme.typography.titleLarge, color = nk.ink)
                 Spacer(Modifier.height(8.dp))
                 Text(
                     "Nirikshak photographs the pack label on this device. Photos stay on the device unless a cloud second opinion " +
                         "is configured to send them. You can also pick a seed label from the gallery.",
-                    color = Color(0xFFCBD5E1), style = MaterialTheme.typography.bodyMedium,
+                    color = nk.inkSoft, style = MaterialTheme.typography.bodyMedium,
                 )
                 Spacer(Modifier.height(16.dp))
                 BigButton("Allow camera", { permissionLauncher.launch(Manifest.permission.CAMERA) })
@@ -152,25 +164,28 @@ fun InspectScreen(graph: AppGraph, busy: Boolean, onImage: (Bitmap, InspectConte
             }
         }
 
-        // Top overlay: context + hold banner
+        // Top overlay: context on an opaque notebook strip, then the hold stamp
         Column(Modifier.fillMaxWidth().align(Alignment.TopCenter)) {
             Row(
-                Modifier.fillMaxWidth().background(Color(0xCC0F172A)).padding(horizontal = 16.dp, vertical = 8.dp),
+                Modifier.fillMaxWidth().background(nk.paperRaised).wavyEdge(nk.ink, atBottom = true).padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 val skuName = skus.firstOrNull { it.id == ctx.skuId }?.name ?: ctx.skuId
                 Column(Modifier.weight(1f)) {
-                    Text(skuName, color = Color.White, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1)
-                    Text("${ctx.line} · Shift ${ctx.shift} · ${ctx.batchId}", color = Color(0xFFCBD5E1), style = MaterialTheme.typography.bodySmall)
+                    Text(skuName, color = nk.ink, style = MaterialTheme.typography.titleSmall, maxLines = 1)
+                    Text("${ctx.line} · Shift ${ctx.shift} · ${ctx.batchId}", color = nk.inkSoft, style = MaterialTheme.typography.bodySmall)
                 }
             }
             if (batch?.status == "hold") HoldBanner(ctx.batchId)
         }
 
-        // Bottom controls
-        Column(Modifier.fillMaxWidth().align(Alignment.BottomCenter).background(Color(0xCC0F172A)).padding(vertical = 14.dp)) {
+        // Bottom controls on an opaque notebook panel
+        Column(
+            Modifier.fillMaxWidth().align(Alignment.BottomCenter).background(nk.paperRaised).wavyEdge(nk.ink, atBottom = false)
+                .padding(top = 12.dp, bottom = 14.dp),
+        ) {
             captureError?.let {
-                Text(it, color = Color(0xFFFCA5A5), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+                Box(Modifier.padding(horizontal = 16.dp)) { MessageRow(it, true) }
             }
             if (last != null) {
                 FlowRow(
@@ -178,8 +193,8 @@ fun InspectScreen(graph: AppGraph, busy: Boolean, onImage: (Bitmap, InspectConte
                     horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp),
                     itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("Last", color = Color(0xFFCBD5E1), style = MaterialTheme.typography.labelMedium)
-                    VerdictBadge(last.verdict)
+                    Text("Last", color = nk.inkSoft, style = MaterialTheme.typography.labelMedium)
+                    VerdictBadge(last.verdict, seed = last.id.hashCode())
                     val d = displaySource(last)
                     SourceChip(d.source, d.model, modelState.state, hasQueuedJob = d.queued)
                 }
@@ -187,41 +202,71 @@ fun InspectScreen(graph: AppGraph, busy: Boolean, onImage: (Bitmap, InspectConte
             Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.Start) {
                     IconButton(onClick = pickGallery, modifier = Modifier.size(56.dp)) {
-                        Icon(Icons.Filled.PhotoLibrary, "Pick a seed label from the gallery", tint = Color.White, modifier = Modifier.size(30.dp))
+                        Icon(DoodleIcons.Gallery, "Pick a seed label from the gallery", tint = nk.ink, modifier = Modifier.size(32.dp))
                     }
-                    Text("Gallery", color = Color(0xFFCBD5E1), style = MaterialTheme.typography.labelSmall)
+                    Text("Gallery", color = nk.inkSoft, style = MaterialTheme.typography.labelSmall)
                 }
-                val shutterDesc = stringResource(R.string.action_shutter)
-                Box(
-                    Modifier.size(84.dp)
-                        .semantics { contentDescription = shutterDesc }
-                        .border(4.dp, Color.White, CircleShape).padding(7.dp)
-                        .clip(CircleShape).background(if (busy || !hasPermission || imageCapture == null) Color(0xFF64748B) else Color.White)
-                        .clickable(enabled = !busy && hasPermission && imageCapture != null) {
-                            captureError = null
-                            val ic = imageCapture ?: return@clickable
-                            capture(context, ic, { onImage(it, ctx) }, { captureError = it })
-                        },
-                )
+                val enabled = !busy && hasPermission && imageCapture != null
+                Shutter(enabled) {
+                    captureError = null
+                    val ic = imageCapture ?: return@Shutter
+                    capture(context, ic, { onImage(it, ctx) }, { captureError = it })
+                }
                 Spacer(Modifier.weight(1f))
             }
         }
     }
 }
 
+/** Panel edge drawn by hand instead of a straight border. */
+private fun Modifier.wavyEdge(color: Color, atBottom: Boolean): Modifier = drawBehind {
+    val y = if (atBottom) size.height - 1.5.dp.toPx() else 1.5.dp.toPx()
+    drawPath(waveLinePath(0f, size.width, y, if (atBottom) 3 else 8, 1.2.dp.toPx(), 26.dp.toPx()), color, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
+}
+
+/** Big doodle shutter: hand-drawn ring, highlighter-yellow disc, camera mark. 84 dp, well past the 64 dp floor. */
+@Composable
+private fun Shutter(enabled: Boolean, onClick: () -> Unit) {
+    val nk = Nk.palette
+    val desc = stringResource(R.string.action_shutter)
+    val src = remember { MutableInteractionSource() }
+    val pressed by src.collectIsPressedAsState()
+    Box(
+        Modifier.size(84.dp)
+            .graphicsLayer { val s = if (pressed) 0.94f else 1f; scaleX = s; scaleY = s }
+            .semantics { contentDescription = desc }
+            .clickable(src, null, enabled = enabled, role = Role.Button, onClick = onClick)
+            .wobblyCircle(31, nk.ink, 3.5.dp, if (enabled) nk.highlight else nk.marker2),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(DoodleIcons.Camera, null, Modifier.size(38.dp), tint = if (enabled) Color(0xFF1C1B19) else nk.inkSoft)
+    }
+}
+
+/** Batch on hold: a red rubber stamp, double border, flag, English and Hindi. */
 @Composable
 fun HoldBanner(batchId: String) {
-    Row(
-        Modifier.fillMaxWidth().background(NkColors.Fail).padding(horizontal = 16.dp, vertical = 10.dp)
+    val nk = Nk.palette
+    Box(
+        Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp)
             .semantics { contentDescription = "Batch $batchId is on hold" },
-        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Filled.Warning, null, tint = Color.White)
-        Spacer(Modifier.width(10.dp))
-        Text(
-            "Batch $batchId is on HOLD. Do not release packs. / बैच होल्ड पर है",
-            color = Color.White, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold,
-        )
+        Box(
+            Modifier.fillMaxWidth().graphicsLayer { rotationZ = -1.2f }
+                .wobblyBorder(61, nk.stampFail, 3.dp, nk.paperRaised, radius = 8.dp).padding(7.dp),
+        ) {
+            Row(
+                Modifier.fillMaxWidth().wobblyBorder(62, nk.stampFail, 1.4.dp, radius = 5.dp).padding(horizontal = 12.dp, vertical = 9.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(DoodleIcons.Flag, null, Modifier.size(26.dp), tint = nk.stampFail)
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    "Batch $batchId is on HOLD. Do not release packs. / बैच होल्ड पर है",
+                    color = nk.stampFail, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold,
+                )
+            }
+        }
     }
 }
 
@@ -252,30 +297,29 @@ private fun CameraPreview(onReady: (ImageCapture) -> Unit) {
     AndroidView({ previewView }, Modifier.fillMaxSize())
 }
 
+
+/** Hand-drawn label frame: dark halo under a highlighter-yellow stroke so it reads on any camera scene. */
 @Composable
 private fun FrameGuide() {
-    Box(Modifier.fillMaxSize()) {
+    val nk = Nk.palette
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val frameW = maxWidth * 0.84f
+        val frameH = frameW * 0.78f
+        val shift = (-30).dp
         Canvas(Modifier.fillMaxSize()) {
-            val w = size.width * 0.84f
-            val h = w * 0.78f
-            val tl = Offset((size.width - w) / 2, (size.height - h) / 2 - 30.dp.toPx())
-            val len = 36.dp.toPx()
-            val stroke = Stroke(width = 5.dp.toPx(), cap = StrokeCap.Round)
-            val c = Color.White
-            fun corner(x: Float, y: Float, dx: Float, dy: Float) {
-                drawLine(c, Offset(x, y), Offset(x + dx * len, y), stroke.width, StrokeCap.Round)
-                drawLine(c, Offset(x, y), Offset(x, y + dy * len), stroke.width, StrokeCap.Round)
+            val w = frameW.toPx(); val h = frameH.toPx()
+            val tl = Offset((size.width - w) / 2, (size.height - h) / 2 + shift.toPx())
+            val path = wobblyRectPath(w, h, 77, 16.dp.toPx(), 1.6.dp.toPx(), 18.dp.toPx())
+            translate(tl.x, tl.y) {
+                drawPath(path, Color(0x99000000), style = Stroke(8.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+                drawPath(path, nk.highlight, style = Stroke(4.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
             }
-            corner(tl.x, tl.y, 1f, 1f); corner(tl.x + w, tl.y, -1f, 1f)
-            corner(tl.x, tl.y + h, 1f, -1f); corner(tl.x + w, tl.y + h, -1f, -1f)
-            drawRoundRect(Color(0x33FFFFFF), tl, Size(w, h), CornerRadius(12.dp.toPx()), style = Stroke(1.dp.toPx()))
         }
-        Text(
-            "Fit the whole label inside the frame",
-            color = Color.White, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium,
-            modifier = Modifier.align(Alignment.Center).offset(y = (-200).dp)
-                .background(Color(0x990F172A), RoundedCornerShape(50)).padding(horizontal = 14.dp, vertical = 6.dp),
-        )
+        StickyNote(
+            Modifier.align(Alignment.Center).offset(y = shift + frameH / 2 + 40.dp), rotation = -1.5f, seed = 29,
+        ) {
+            Text("Fit the whole label inside the frame", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+        }
     }
 }
 

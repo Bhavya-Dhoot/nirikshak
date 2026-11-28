@@ -11,7 +11,9 @@ import app.nirikshak.ui.FakeAppGraph
 
 class MainActivity : ComponentActivity() {
     private val graph: AppGraph by lazy {
-        (application as? AppGraphProvider)?.graph ?: FakeAppGraph(applicationContext)
+        // Debug builds only: `am start ... --ez fake true` runs on synthetic data for visual checks.
+        if (BuildConfig.DEBUG && intent.getBooleanExtra("fake", false)) FakeAppGraph(applicationContext)
+        else (application as? AppGraphProvider)?.graph ?: FakeAppGraph(applicationContext)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

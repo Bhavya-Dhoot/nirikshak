@@ -17,11 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Inventory2
-import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -51,7 +47,14 @@ import app.nirikshak.data.PhoneStep
 import app.nirikshak.ui.GoogleResult
 import app.nirikshak.ui.components.BigButton
 import app.nirikshak.ui.requestGoogleIdToken
-import app.nirikshak.ui.theme.NkColors
+import app.nirikshak.ui.doodle.DoodleIcons
+import app.nirikshak.ui.doodle.NirikshakLogo
+import app.nirikshak.ui.doodle.NoteInk
+import app.nirikshak.ui.doodle.NotebookCover
+import app.nirikshak.ui.doodle.PencilProgress
+import app.nirikshak.ui.doodle.StickyNote
+import app.nirikshak.ui.theme.Nk
+import androidx.compose.ui.text.style.TextAlign
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -85,35 +88,35 @@ fun SignInScreen(graph: AppGraph) {
     }
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.Center,
     ) {
-        Icon(Icons.Filled.Inventory2, null, Modifier.size(56.dp), tint = MaterialTheme.colorScheme.primary)
-        Spacer(Modifier.height(16.dp))
-        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Black)
-        Spacer(Modifier.height(8.dp))
-        Text(
-            stringResource(R.string.signin_title), style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(24.dp))
-
-        if (!online) {
-            Row(Modifier.padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.WifiOff, null, tint = NkColors.Queued)
+        NotebookCover(Modifier.fillMaxWidth()) {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                NirikshakLogo(size = if (mode == "home") 112.dp else 72.dp, drawOn = true, wordmark = true)
+                Spacer(Modifier.height(10.dp))
                 Text(
-                    "  Signing in needs a network connection. After that the app works offline.",
-                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface,
+                    stringResource(R.string.signin_title), style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
                 )
             }
         }
-        error?.let {
-            Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 12.dp))
+        Spacer(Modifier.height(20.dp))
+
+        if (!online) {
+            StickyNote(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(DoodleIcons.CloudOff, null, Modifier.size(24.dp), tint = NoteInk)
+                    Text(
+                        "  Signing in needs a network connection. After that the app works offline.",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
         }
-        info?.let {
-            Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 12.dp))
-        }
-        if (busy) LinearProgressIndicator(Modifier.fillMaxWidth().padding(bottom = 12.dp))
+        error?.let { MessageRow(it, true) }
+        info?.let { MessageRow(it, false) }
+        if (busy) PencilProgress(Modifier.padding(bottom = 12.dp))
 
         when (mode) {
             "email" -> EmailForm(
@@ -159,6 +162,7 @@ fun SignInScreen(graph: AppGraph) {
                 Text(
                     "The demo uses an anonymous account with synthetic data.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(end = 6.dp),
                 )
             }
         }
@@ -284,4 +288,18 @@ private fun PhoneForm(
         TextButton({ verificationId = null; code = "" }, Modifier.heightIn(min = 48.dp)) { Text("Change number") }
     }
     TextButton(onBack, Modifier.heightIn(min = 48.dp)) { Text("Back") }
+}
+
+/** Error (cross + text) or info (tick + text) line. Meaning is carried by the icon, not only colour. */
+@Composable
+internal fun MessageRow(text: String, isError: Boolean) {
+    val nk = Nk.palette
+    Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalAlignment = Alignment.Top) {
+        Icon(
+            if (isError) DoodleIcons.Warning else DoodleIcons.Check, null, Modifier.size(22.dp),
+            tint = if (isError) nk.stampFail else nk.stampPass,
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = if (isError) nk.stampFail else nk.ink)
+    }
 }

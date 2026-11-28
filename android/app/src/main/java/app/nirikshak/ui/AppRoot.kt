@@ -5,17 +5,30 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Memory
-import androidx.compose.material.icons.filled.Tune
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import app.nirikshak.ui.doodle.DoodleIcons
+import app.nirikshak.ui.doodle.dotGrid
+import app.nirikshak.ui.doodle.highlighter
+import app.nirikshak.ui.doodle.waveLinePath
+import app.nirikshak.ui.theme.Nk
+import androidx.compose.foundation.background
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -65,11 +78,11 @@ private object Routes {
 private data class Tab(val route: String, val label: Int, val icon: ImageVector)
 
 private val TABS = listOf(
-    Tab(Routes.INSPECT, R.string.nav_inspect, Icons.Filled.CameraAlt),
-    Tab(Routes.HISTORY, R.string.nav_history, Icons.Filled.History),
-    Tab(Routes.SETUP, R.string.nav_setup, Icons.Filled.Tune),
-    Tab(Routes.MODEL, R.string.nav_model, Icons.Filled.Memory),
-    Tab(Routes.ABOUT, R.string.nav_about, Icons.Filled.Info),
+    Tab(Routes.INSPECT, R.string.nav_inspect, DoodleIcons.Camera),
+    Tab(Routes.HISTORY, R.string.nav_history, DoodleIcons.Clock),
+    Tab(Routes.SETUP, R.string.nav_setup, DoodleIcons.Sliders),
+    Tab(Routes.MODEL, R.string.nav_model, DoodleIcons.Chip),
+    Tab(Routes.ABOUT, R.string.nav_about, DoodleIcons.Info),
 )
 
 @Composable
@@ -91,9 +104,9 @@ fun AppRoot(graph: AppGraph) {
         val session by graph.session.collectAsStateWithLifecycle()
         val loading by graph.sessionLoading.collectAsStateWithLifecycle()
         when {
-            loading -> Scaffold { p -> LoadingView("Starting", Modifier.padding(p)) }
-            authUser == null -> Scaffold { p -> androidx.compose.foundation.layout.Box(Modifier.padding(p)) { SignInScreen(graph) } }
-            session == null -> Scaffold { p -> androidx.compose.foundation.layout.Box(Modifier.padding(p)) { JoinScreen(graph) } }
+            loading -> Scaffold(containerColor = MaterialTheme.colorScheme.background) { p -> LoadingView("Starting", Modifier.padding(p)) }
+            authUser == null -> Scaffold(containerColor = MaterialTheme.colorScheme.background) { p -> Box(Modifier.padding(p).dotGrid(Nk.palette.dot)) { SignInScreen(graph) } }
+            session == null -> Scaffold(containerColor = MaterialTheme.colorScheme.background) { p -> Box(Modifier.padding(p).dotGrid(Nk.palette.dot)) { JoinScreen(graph) } }
             else -> MainScaffold(graph, appVm, factory, dark)
         }
     }
@@ -128,18 +141,11 @@ private fun MainScaffold(graph: AppGraph, appVm: AppViewModel, factory: VmFactor
             }
         },
         bottomBar = {
-            if (showTabs) NavigationBar {
-                TABS.forEach { t ->
-                    NavigationBarItem(
-                        selected = route == t.route, onClick = { goTab(t.route) },
-                        icon = { Icon(t.icon, null) }, label = { Text(stringResource(t.label)) },
-                    )
-                }
-            }
+            if (showTabs) NotebookTabBar(route) { goTab(it) }
         },
         containerColor = MaterialTheme.colorScheme.background,
     ) { pad ->
-        NavHost(nav, startDestination = start, modifier = Modifier.padding(pad)) {
+        NavHost(nav, startDestination = start, modifier = Modifier.padding(pad).dotGrid(Nk.palette.dot)) {
             composable(Routes.INSPECT) {
                 InspectScreen(
                     graph, busy = run is RunState.Running,
@@ -169,3 +175,30 @@ private fun MainScaffold(graph: AppGraph, appVm: AppViewModel, factory: VmFactor
     }
 }
 
+
+/** Bottom tabs as a notebook index strip: doodle icon, Kalam label, highlighter swipe on the current one. */
+@Composable
+private fun NotebookTabBar(route: String?, onTab: (String) -> Unit) {
+    val nk = Nk.palette
+    Row(
+        Modifier.fillMaxWidth().background(nk.paperRaised)
+            .drawBehind {
+                drawPath(waveLinePath(0f, size.width, 1.5.dp.toPx(), 9, 1.dp.toPx(), 28.dp.toPx()), nk.ink, style = Stroke(1.8.dp.toPx(), cap = StrokeCap.Round))
+            }
+            .windowInsetsPadding(WindowInsets.navigationBars),
+    ) {
+        TABS.forEach { t ->
+            val selected = route == t.route || (route == Routes.EVAL && t.route == Routes.ABOUT)
+            Column(
+                Modifier.weight(1f).heightIn(min = 64.dp)
+                    .selectable(selected, role = Role.Tab) { onTab(t.route) }.padding(top = 8.dp, bottom = 4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Box(Modifier.then(if (selected) Modifier.highlighter(t.route.hashCode()) else Modifier).padding(horizontal = 12.dp, vertical = 2.dp)) {
+                    Icon(t.icon, null, Modifier.size(26.dp), tint = if (selected) nk.ink else nk.inkSoft)
+                }
+                Text(stringResource(t.label), style = MaterialTheme.typography.labelSmall, color = if (selected) nk.ink else nk.inkSoft, maxLines = 1)
+            }
+        }
+    }
+}

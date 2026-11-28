@@ -1,8 +1,19 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:strokeColor="#F8FAFC" android:strokeWidth="4" android:strokeLineCap="round"
-        android:pathData="M30,42 L30,32 Q30,30 32,30 L42,30 M66,30 L76,30 Q78,30 78,32 L78,42 M78,66 L78,76 Q78,78 76,78 L66,78 M42,78 L32,78 Q30,78 30,76 L30,66" />
-    <path android:strokeColor="#22C55E" android:strokeWidth="7" android:strokeLineCap="round"
-        android:strokeLineJoin="round" android:pathData="M42,55 L51,64 L67,45" />
+    <!-- highlighter swipe behind the tick -->
+    <path android:fillColor="#FFE14D" android:pathData="M34,45.4 L58.4,34.6 L61,42.6 L38,55.8 Z" />
+    <!-- corner of a pack outline -->
+    <path android:strokeColor="#1C1B19" android:strokeWidth="3.3" android:strokeLineCap="round"
+        android:strokeLineJoin="round" android:pathData="M47,51 L46.4,84 L83.6,83.4 L83,50.6 M44.6,50.2 L85,51.4" />
+    <!-- lens: one loop that overshoots its start -->
+    <path android:strokeColor="#1C1B19" android:strokeWidth="3.3" android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M46,27.6 C56.5,27.2 64.6,35.5 64.2,46 C63.8,56.4 55,64.4 45,64 C34.8,63.6 27.6,55 28,45 C28.4,35 36,27.8 46.2,28.2 L49.4,29.4" />
+    <!-- tick -->
+    <path android:strokeColor="#1C1B19" android:strokeWidth="3.3" android:strokeLineCap="round"
+        android:strokeLineJoin="round" android:pathData="M37,46 L43.5,53 L56,38.5" />
+    <!-- pencil handle -->
+    <path android:strokeColor="#1C1B19" android:strokeWidth="3.3" android:strokeLineCap="round"
+        android:strokeLineJoin="round" android:pathData="M58.8,59 L77.4,77.6 M74.4,80.6 L80.4,74.6" />
 </vector>

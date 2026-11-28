@@ -16,20 +16,23 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CloudDone
-import androidx.compose.material.icons.filled.CloudOff
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import app.nirikshak.R
+import app.nirikshak.ui.doodle.Banner
+import app.nirikshak.ui.doodle.DoodleIcons
+import app.nirikshak.ui.doodle.PencilProgress
+import app.nirikshak.ui.doodle.markerShadow
+import app.nirikshak.ui.doodle.wobblyBorder
+import app.nirikshak.ui.theme.Nk
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -37,7 +40,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -58,7 +60,6 @@ import app.nirikshak.ui.components.SectionCard
 import app.nirikshak.ui.components.SourceChip
 import app.nirikshak.ui.components.VerdictBadge
 import app.nirikshak.ui.components.displaySource
-import app.nirikshak.ui.theme.NkColors
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -74,9 +75,9 @@ fun HistoryScreen(graph: AppGraph, onOpen: (String) -> Unit) {
     val items = list
     when {
         items == null -> LoadingView("Loading today's inspections")
-        items.isEmpty() -> EmptyView("No inspections yet today", "Packs you inspect will appear here with their verdict and sync state.", icon = Icons.Filled.History)
+        items.isEmpty() -> EmptyView("No inspections yet today", "Packs you inspect will appear here with their verdict and sync state.", icon = DoodleIcons.Clock)
         else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            item { Text("Today · ${items.size} inspections", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold) }
+            item { Banner("Today · ${items.size} inspections") }
             items(items, key = { it.id }) { r -> HistoryRow(r, skus.firstOrNull { it.id == r.skuId }?.name ?: r.skuId, modelState.state, onOpen) }
         }
     }
@@ -85,15 +86,20 @@ fun HistoryScreen(graph: AppGraph, onOpen: (String) -> Unit) {
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun HistoryRow(r: InspectionRecord, skuName: String, modelState: app.nirikshak.data.ModelState, onOpen: (String) -> Unit) {
-    Card(
-        Modifier.fillMaxWidth().heightIn(min = 72.dp).clickable { onOpen(r.id) },
-        shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-    ) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val nk = Nk.palette
+    val seed = r.id.hashCode()
+    Box(Modifier.fillMaxWidth().padding(end = 6.dp, bottom = 6.dp)) {
+        Column(
+            Modifier.fillMaxWidth().heightIn(min = 72.dp)
+                .markerShadow(seed, 3.dp, 10.dp).wobblyBorder(seed, nk.ink, 1.6.dp, nk.paperRaised, radius = 10.dp)
+                .clickable(onClickLabel = "Open inspection") { onOpen(r.id) }
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                VerdictBadge(r.verdict)
+                VerdictBadge(r.verdict, seed = seed)
                 Spacer(Modifier.weight(1f))
-                Text(SimpleDateFormat("HH:mm:ss", Locale.US).format(Date(r.clientCreatedAt)), style = MaterialTheme.typography.labelLarge)
+                Text(SimpleDateFormat("HH:mm:ss", Locale.US).format(Date(r.clientCreatedAt)), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
             }
             Text("$skuName · ${r.batchId}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
             FlowRow(
@@ -105,17 +111,18 @@ private fun HistoryRow(r: InspectionRecord, skuName: String, modelState: app.nir
                 val label = if (r.synced) "Synced" else "Pending sync"
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.semantics { contentDescription = "Sync state $label" }) {
                     Icon(
-                        if (r.synced) Icons.Filled.CloudDone else Icons.Filled.CloudOff, null, Modifier.size(18.dp),
-                        tint = if (r.synced) NkColors.OnDevice else NkColors.Queued,
+                        if (r.synced) DoodleIcons.Cloud else DoodleIcons.CloudOff, null, Modifier.size(20.dp),
+                        tint = if (r.synced) nk.srcDevice else nk.srcQueued,
                     )
                     Spacer(Modifier.width(4.dp))
                     Text(label, style = MaterialTheme.typography.labelMedium)
+                    if (r.synced) { Spacer(Modifier.width(2.dp)); Icon(DoodleIcons.Check, null, Modifier.size(16.dp), tint = nk.srcDevice) }
                 }
             }
             r.secondOpinion?.let {
                 Text(
                     when (it.status) { "done" -> "Cloud second opinion received"; "error" -> "Cloud second opinion failed"; else -> "Cloud second opinion queued" },
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall, color = nk.inkSoft,
                 )
             }
         }
@@ -132,7 +139,7 @@ fun EvalScreen(graph: AppGraph, vm: EvalViewModel) {
     val modelState by graph.model.collectAsStateWithLifecycle()
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text("Evaluation (seed labels)", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Banner("Evaluation (seed labels)")
         Text(
             "Runs the bundled synthetic seed labels through the same pipeline and compares with the known answers. " +
                 "Not part of normal inspection.",
@@ -141,7 +148,7 @@ fun EvalScreen(graph: AppGraph, vm: EvalViewModel) {
         EvalPathCard("On-device preferred", onDevice, true, "Run on-device preferred", { vm.run(false) }, modelState.state)
         EvalPathCard(
             "Forced cloud", cloud, online, "Run forced cloud", { vm.run(true) }, modelState.state,
-            disabledReason = if (!online) "Needs network." else null,
+            disabledReason = if (!online) "Needs network." else null, outlined = true,
         )
     }
 }
@@ -149,18 +156,18 @@ fun EvalScreen(graph: AppGraph, vm: EvalViewModel) {
 @Composable
 private fun EvalPathCard(
     title: String, path: EvalPath, enabled: Boolean, button: String, onRun: () -> Unit,
-    modelState: app.nirikshak.data.ModelState, disabledReason: String? = null,
+    modelState: app.nirikshak.data.ModelState, disabledReason: String? = null, outlined: Boolean = false,
 ) {
     SectionCard(title) {
-        BigButton(button, onRun, enabled = enabled && !path.running)
+        BigButton(button, onRun, enabled = enabled && !path.running, outlined = outlined)
         disabledReason?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp)) }
         if (path.running) {
             Spacer(Modifier.height(10.dp))
             val p = if (path.total > 0) path.done.toFloat() / path.total else 0f
-            LinearProgressIndicator(progress = { p }, Modifier.fillMaxWidth())
-            Text("${path.done} / ${path.total}", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 4.dp))
+            PencilProgress(progress = p)
+            Text("${path.done} / ${path.total}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 4.dp))
         }
-        path.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp)) }
+        path.error?.let { MessageRow(it, true) }
         path.rows?.let { rows ->
             if (rows.isEmpty()) { Text("No labels were evaluated.", Modifier.padding(top = 8.dp)); return@let }
             val s = EvalSummary.of(rows)
@@ -182,7 +189,7 @@ private fun pct(d: Double) = String.format(Locale.US, "%.0f%%", d * 100)
 private fun Summary(label: String, value: String?) {
     Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value ?: "n/a", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+        Text(value ?: "n/a", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -193,9 +200,12 @@ private fun EvalRowItem(r: EvalRow, modelState: app.nirikshak.data.ModelState) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(r.file, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
             val ok = r.verdict == r.expectedVerdict
+            val nk = Nk.palette
+            Icon(if (ok) DoodleIcons.Check else DoodleIcons.Cross, if (ok) "Matches" else "Does not match", Modifier.size(18.dp), tint = if (ok) nk.stampPass else nk.stampFail)
+            Spacer(Modifier.width(4.dp))
             Text(
                 "${r.expectedVerdict.name} -> ${r.verdict?.name ?: "error"}",
-                style = MaterialTheme.typography.labelMedium, color = if (ok) Color(0xFF4ADE80) else Color(0xFFF87171),
+                style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = if (ok) nk.stampPass else nk.stampFail,
             )
         }
         FlowRow(
@@ -206,7 +216,7 @@ private fun EvalRowItem(r: EvalRow, modelState: app.nirikshak.data.ModelState) {
             Text(formatLatency(r.latencyMs), style = MaterialTheme.typography.bodySmall)
             SourceChip(r.inferenceSource, r.model, modelState)
         }
-        r.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+        r.error?.let { Text(it, color = Nk.palette.stampFail, style = MaterialTheme.typography.bodySmall) }
         HorizontalDivider(Modifier.padding(top = 8.dp))
     }
 }
@@ -222,7 +232,7 @@ fun AboutScreen(graph: AppGraph, dark: Boolean, onDark: (Boolean) -> Unit, onEva
     val scope = rememberCoroutineScope()
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text("About Nirikshak", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Banner("About Nirikshak")
         SectionCard("What it is") {
             Text(
                 "Nirikshak is a quality-control inspector for food factories. It reads the label on a pack with an on-device " +
@@ -249,10 +259,7 @@ fun AboutScreen(graph: AppGraph, dark: Boolean, onDark: (Boolean) -> Unit, onEva
                 )
             }
             Spacer(Modifier.height(8.dp))
-            OutlinedButton(
-                onClick = { scope.launch { runCatching { graph.signOut() } } },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            ) { Text("Sign out / साइन आउट") }
+            BigButton("Sign out / साइन आउट", { scope.launch { runCatching { graph.signOut() } } }, outlined = true)
         }
         SectionCard("Privacy") {
             Text(
@@ -266,14 +273,32 @@ fun AboutScreen(graph: AppGraph, dark: Boolean, onDark: (Boolean) -> Unit, onEva
             Spacer(Modifier.height(6.dp))
             Text(
                 "https://github.com/Bhavya-Dhoot/nirikshak",
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.bodyMedium, color = Nk.palette.srcCloud, textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
                 modifier = Modifier.heightIn(min = 48.dp).clickable { uri.openUri("https://github.com/Bhavya-Dhoot/nirikshak") },
             )
+        }
+        SectionCard("Typeface") {
+            var show by remember { mutableStateOf(false) }
+            val context = LocalContext.current
+            Text(
+                "Hand lettering is set in Kalam by Indian Type Foundry, licensed under the SIL Open Font License 1.1.",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClickLabel = "Show or hide the Kalam licence") { show = !show },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(if (show) "Hide licence text" else "Show licence text", style = MaterialTheme.typography.labelLarge, color = Nk.palette.srcCloud)
+            }
+            if (show) {
+                val text = remember { runCatching { context.resources.openRawResource(R.raw.kalam_ofl).bufferedReader().readText() }.getOrDefault("Licence text unavailable.") }
+                Text(text, style = MaterialTheme.typography.bodySmall, color = Nk.palette.inkSoft)
+            }
         }
         SectionCard("Appearance") {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text("Dark theme (default, for dim floors)", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                Switch(dark, onDark)
+                Switch(dark, onDark, colors = notebookSwitchColors())
             }
         }
         SectionCard("Routing config") {
@@ -283,10 +308,7 @@ fun AboutScreen(graph: AppGraph, dark: Boolean, onDark: (Boolean) -> Unit, onEva
                 style = MaterialTheme.typography.bodySmall,
             )
             Spacer(Modifier.height(8.dp))
-            OutlinedButton(
-                onClick = { scope.launch { runCatching { graph.refreshConfig() } } },
-                enabled = online, modifier = Modifier.heightIn(min = 48.dp),
-            ) { Text("Refresh config") }
+            BigButton("Refresh config", { scope.launch { runCatching { graph.refreshConfig() } } }, outlined = true, enabled = online)
         }
         SectionCard("Debug") {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 48.dp)) {
@@ -298,23 +320,29 @@ fun AboutScreen(graph: AppGraph, dark: Boolean, onDark: (Boolean) -> Unit, onEva
                     )
                 }
                 Spacer(Modifier.width(8.dp))
-                Switch(forceCloud, { graph.setForceCloud(it) })
+                Switch(forceCloud, { graph.setForceCloud(it) }, colors = notebookSwitchColors())
             }
             Spacer(Modifier.height(8.dp))
-            OutlinedButton(onClick = onEval, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Evaluation (seed labels)") }
+            BigButton("Evaluation (seed labels)", onEval, outlined = true)
             if (graph is FakeAppGraph) {
                 Spacer(Modifier.height(12.dp))
                 HorizontalDivider()
                 Spacer(Modifier.height(8.dp))
-                Text("Demo build only (synthetic data)", style = MaterialTheme.typography.labelLarge, color = NkColors.Queued)
+                Text("Demo build only (synthetic data)", style = MaterialTheme.typography.labelLarge, color = Nk.palette.srcQueued)
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text("Simulate offline", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                    Switch(!online, { graph.setOnline(!it) })
+                    Switch(!online, { graph.setOnline(!it) }, colors = notebookSwitchColors())
                 }
-                OutlinedButton(onClick = { graph.cycleModelState() }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                    Text("Cycle model state")
-                }
+                BigButton("Cycle model state", { graph.cycleModelState() }, outlined = true)
             }
         }
     }
+}
+
+@Composable
+private fun notebookSwitchColors() = Nk.palette.let {
+    SwitchDefaults.colors(
+        checkedThumbColor = it.paper, checkedTrackColor = it.ink, checkedBorderColor = it.ink,
+        uncheckedThumbColor = it.inkSoft, uncheckedTrackColor = it.marker1, uncheckedBorderColor = it.inkSoft,
+    )
 }
