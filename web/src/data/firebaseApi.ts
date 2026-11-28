@@ -5,6 +5,7 @@ import {
   type Query, type QueryConstraint,
 } from "firebase/firestore";
 import { downloadDeviceModel } from "../ai/hybridRouter";
+import { friendlyAiError, quotaRetryMs } from "../ai/quota";
 import { subscribeDeviceState } from "../ai/deviceModel";
 import type { Batch, BatchStatus, Capa, CloudJob, Inspection, RoutingEvent, Sku } from "../domain/models";
 import type { ConsoleApi, InspectionFilter, Session, Unsub, WithId } from "./api";
@@ -17,6 +18,8 @@ import * as rcfg from "./remoteConfig";
 import * as sess from "./session";
 
 const noop: Unsub = () => {};
+/** Quota (429) errors become a short message; everything else passes through unchanged. */
+const friendly = (e: unknown): never => { throw quotaRetryMs(e) === null ? e : new Error(friendlyAiError(e)); };
 type OnErr = ((e: Error) => void) | undefined;
 
 function ensure(): void {
@@ -136,10 +139,10 @@ export const firebaseApi: ConsoleApi = {
     await wb.commit();
   },
 
-  async generateCapa(batchId) { ensure(); return generateCapaCore(batchId); },
-  async generateDigest(shift) { ensure(); return generateDigest(shift); },
-  async classifyNote(note) { ensure(); return classifyNote(note); },
-  async explainHindi(id) { ensure(); return explainHindi(id); },
+  async generateCapa(batchId) { ensure(); return generateCapaCore(batchId).catch(friendly); },
+  async generateDigest(shift) { ensure(); return generateDigest(shift).catch(friendly); },
+  async classifyNote(note) { ensure(); return classifyNote(note).catch(friendly); },
+  async explainHindi(id) { ensure(); return explainHindi(id).catch(friendly); },
   async runEval(opts) { ensure(); return runEval(opts); },
 
   onRouting(cb) {
