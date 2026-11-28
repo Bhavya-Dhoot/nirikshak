@@ -67,7 +67,7 @@ export default function Digest() {
                   <FatArrow length={54} />
                   <WobblyBox className={`stop cloud${res.inferenceSource === "IN_CLOUD" ? " on" : ""}`} seed="stop-cloud" shadow={false} radius={8}><Icon name="cloud" size={22} /><span>Cloud</span></WobblyBox>
                 </div>
-                <p style={{ margin: 0 }}><strong className="hand" style={{ fontSize: 18 }}><Highlighter>{res.inferenceSource === "ON_DEVICE" ? "Ran on this device." : "Ran in the cloud."}</Highlighter></strong> {REASON_TEXT[res.reason]}</p>
+                <p style={{ margin: 0 }}><strong className="hand" style={{ fontSize: 18 }}><Highlighter>{res.inferenceSource === "ON_DEVICE" ? "Ran on this device." : "Ran in the cloud."}</Highlighter></strong> {res.reason === "DEFAULT_LOCAL" && res.inferenceSource !== "ON_DEVICE" ? "Within budget, so on-device was preferred; the on-device model was not ready, so Firebase AI Logic fell back to the cloud." : REASON_TEXT[res.reason]}</p>
                 <div>
                   <div className="hint" style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
                     <span>Estimated input: {res.tokensEst.toLocaleString()} tokens</span><span>Web on-device budget: {budget.toLocaleString()}</span>
