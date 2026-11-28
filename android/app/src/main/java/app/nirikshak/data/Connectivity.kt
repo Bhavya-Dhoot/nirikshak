@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import android.os.SystemClock
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -12,7 +13,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** Validated-internet state of the default network, plus a "regained" signal carrying how long we were offline. */
+/**
+ * Online = some non-VPN network has validated internet. A VPN (e.g. Tailscale) stays "validated" as the app's default
+ * network even when Wi-Fi and mobile data are off, so the default network alone would never report offline.
+ * Also emits a "regained" signal carrying how long we were offline.
+ */
 class Connectivity(context: Context) {
     private val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
     private val _online = MutableStateFlow(currentlyOnline())
@@ -25,14 +30,13 @@ class Connectivity(context: Context) {
     private var offlineSince: Long? = if (_online.value) null else SystemClock.elapsedRealtime()
 
     init {
-        cm.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
-            override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
-                set(caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
-                    caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED))
-            }
-
-            override fun onLost(network: Network) = set(false)
-        })
+        // ponytail: re-scan all networks on any change; a handful of networks, so the O(n) scan is free.
+        val recheck = object : ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: Network) = set(currentlyOnline())
+            override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) = set(currentlyOnline())
+            override fun onLost(network: Network) = set(currentlyOnline())
+        }
+        cm.registerNetworkCallback(NetworkRequest.Builder().addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).build(), recheck)
     }
 
     @Synchronized
@@ -50,9 +54,11 @@ class Connectivity(context: Context) {
         }
     }
 
-    private fun currentlyOnline(): Boolean {
-        val caps = cm.getNetworkCapabilities(cm.activeNetwork ?: return false) ?: return false
-        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
-            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+    @Suppress("DEPRECATION") // allNetworks is the simple way to see every network, including non-default ones
+    private fun currentlyOnline(): Boolean = cm.allNetworks.any { n ->
+        val c = cm.getNetworkCapabilities(n) ?: return@any false
+        !c.hasTransport(NetworkCapabilities.TRANSPORT_VPN) &&
+            c.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+            c.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
     }
 }

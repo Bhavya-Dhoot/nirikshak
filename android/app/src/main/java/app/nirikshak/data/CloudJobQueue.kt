@@ -193,6 +193,12 @@ class CloudJobQueue(
             )
         }
         repo.writeSecondOpinion(s, rec.id, so)
+        // A deferred read resolves a pack that was counted as REVIEW: move the batch count to the cloud verdict so a
+        // cluster of failures found after an offline shift still triggers a CAPA. The device's own verdict is unchanged.
+        if (deferred && rec.verdict == Verdict.NEEDS_REVIEW && so.verdict != null && so.verdict != Verdict.NEEDS_REVIEW) {
+            repo.moveBatchCount(s, rec.batchId, from = Verdict.NEEDS_REVIEW, to = so.verdict)
+            if (so.verdict == Verdict.FAIL) repo.queueCapaIfNeeded(s, rec.batchId, base.cfg.capaTriggerFailCount)
+        }
         repo.finishJob(s, job.id, rec.id, null)
     }
 

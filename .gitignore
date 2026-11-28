@@ -44,3 +44,4 @@ Thumbs.db
 # Agent worktrees
 .claude/
 *.tsbuildinfo
+seed/.check_state.mjs

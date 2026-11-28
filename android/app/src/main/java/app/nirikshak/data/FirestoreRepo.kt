@@ -286,6 +286,14 @@ class FirestoreRepo(private val db: FirebaseFirestore, private val images: Image
         "createdAt" to FieldValue.serverTimestamp(), "updatedAt" to FieldValue.serverTimestamp(), "clientCreatedAt" to now(),
     )
 
+    /** Moves one count between verdict counters on a batch (counters are the only batch fields inspectors may change). */
+    fun moveBatchCount(s: Session, batchId: String, from: Verdict, to: Verdict) {
+        fun field(v: Verdict) = when (v) { Verdict.PASS -> "passCount"; Verdict.FAIL -> "failCount"; Verdict.NEEDS_REVIEW -> "reviewCount" }
+        org(s).collection("batches").document(batchId).update(
+            mapOf(field(from) to FieldValue.increment(-1), field(to) to FieldValue.increment(1), "updatedAt" to FieldValue.serverTimestamp()),
+        ).addOnFailureListener(logFailure("batch count move"))
+    }
+
     /**
      * After a FAIL: when failCount >= threshold and no capa_{batchId} job is known, queue one. Reads the local cache, which
      * already includes our own pending counter increment, so it never waits for the network.
