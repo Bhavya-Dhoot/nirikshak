@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
+import { Banner, Icon } from "./doodle";
 
 export function LoadingState({ label = "Loading" }: { label?: string }) {
   return (
     <div className="state" role="status" aria-live="polite">
-      <div className="progress indeterminate" style={{ maxWidth: 160, margin: "0 auto 12px" }}><span /></div>
+      <div className="progress indeterminate"><span /></div>
       {label}
     </div>
   );
@@ -12,6 +13,7 @@ export function LoadingState({ label = "Loading" }: { label?: string }) {
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="state">
+      <Icon name="pencil" size={30} />
       <strong>{title}</strong>
       {children}
     </div>
@@ -21,6 +23,7 @@ export function EmptyState({ title, children }: { title: string; children?: Reac
 export function ErrorState({ title = "Could not load this data", error, onRetry }: { title?: string; error: Error; onRetry?: () => void }) {
   return (
     <div className="state error" role="alert">
+      <Icon name="flag" size={30} />
       <strong>{title}</strong>
       <p>{error.message}</p>
       {onRetry && <button type="button" className="btn" onClick={onRetry}>Try again</button>}
@@ -28,11 +31,11 @@ export function ErrorState({ title = "Could not load this data", error, onRetry 
   );
 }
 
-export function PageHead({ title, children, actions }: { title: string; children?: ReactNode; actions?: ReactNode }) {
+export function PageHead({ title, hi, children, actions }: { title: string; hi?: string; children?: ReactNode; actions?: ReactNode }) {
   return (
     <div className="page-head">
       <div>
-        <h1>{title}</h1>
+        <Banner hi={hi}>{title}</Banner>
         {children && <p>{children}</p>}
       </div>
       {actions && <div className="actions">{actions}</div>}

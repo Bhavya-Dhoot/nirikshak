@@ -2,6 +2,7 @@ import type { Extracted, Inspection } from "../domain/models";
 import { SourceChip } from "./SourceChip";
 import { VerdictBadge } from "./VerdictBadge";
 import { inspectionChip } from "./format";
+import { FatArrow } from "./doodle";
 
 const FIELDS: (keyof Extracted)[] = ["batchCode", "mfgDate", "expDate", "mrp", "fssaiLicence", "netQty", "vegMark", "seal", "legibility", "confidence"];
 const show = (v: unknown) => (v == null || v === "" ? "not read" : String(v));
@@ -28,11 +29,16 @@ export function SecondOpinionDiff({ insp }: { insp: Inspection }) {
   const cloud = so.result.extracted;
   return (
     <div>
-      <div className="actions" style={{ marginBottom: 8 }}>
-        <span className="faint">Device</span>
-        <SourceChip {...inspectionChip(insp)} latencyMs={insp.latencyMs} />
-        <span className="faint">Cloud</span>
-        <SourceChip inferenceSource="IN_CLOUD" model={so.model ?? ""} hasLocalModel={so.reason !== "NO_LOCAL_MODEL"} latencyMs={so.latencyMs} />
+      <div className="duel">
+        <div className="duel-col">
+          <span className="hand">On the device</span>
+          <SourceChip {...inspectionChip(insp)} latencyMs={insp.latencyMs} />
+        </div>
+        <FatArrow length={56} />
+        <div className="duel-col">
+          <span className="hand">Cloud</span>
+          <SourceChip inferenceSource="IN_CLOUD" model={so.model ?? ""} hasLocalModel={so.reason !== "NO_LOCAL_MODEL"} latencyMs={so.latencyMs} />
+        </div>
       </div>
       <div className="table-wrap">
         <table>

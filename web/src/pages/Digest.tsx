@@ -7,6 +7,7 @@ import { PageHead } from "../components/States";
 import { REASON_TEXT, fmtMs } from "../components/format";
 import { DEFECT_LABELS } from "../domain/taxonomy";
 import type { DefectClass } from "../domain/models";
+import { Banner, FatArrow, Gauge, Highlighter, Icon, WobblyBox } from "../components/doodle";
 
 type Result = RouterRun<string> & { stats: ShiftStats };
 
@@ -25,62 +26,64 @@ export default function Digest() {
     setBusy(false);
   }
 
-  const pct = res ? Math.min(100, (res.tokensEst / budget) * 100) : 0;
   return (
     <>
       <PageHead title="Shift digest">
         A short written summary of the shift. It runs on-device when the input fits the web token budget, and in the cloud when it does not.
       </PageHead>
 
-      <div className="panel" style={{ marginBottom: 16 }}>
+      <WobblyBox className="panel section-gap" seed="digest-form">
         <div className="body filters" style={{ marginBottom: 0 }}>
           <div className="field"><label htmlFor="shift">Shift</label>
             <select id="shift" value={shift} onChange={(e) => setShift(e.target.value)} disabled={busy}>
               <option value="">All shifts today</option><option value="A">Shift A</option><option value="B">Shift B</option>
             </select></div>
-          <button type="button" className="btn primary" onClick={() => void generate()} disabled={busy}>{busy ? "Writing digest" : "Generate digest"}</button>
+          <button type="button" className="btn primary" onClick={() => void generate()} disabled={busy}><Icon name="pencil" size={17} />{busy ? "Writing digest" : "Generate digest"}</button>
           {!online && <span className="hint">Offline. A digest too large for the device is queued for the cloud.</span>}
           {deviceModel.availability !== "available" && <span className="hint">No on-device model yet, so the cloud will write it.</span>}
         </div>
-        {busy && <div className="progress indeterminate" role="progressbar" aria-label="Generating digest" style={{ margin: "0 16px 16px" }}><span /></div>}
-      </div>
+        {busy && <div className="progress indeterminate" role="progressbar" aria-label="Generating digest" style={{ margin: "0 18px 16px" }}><span /></div>}
+      </WobblyBox>
 
-      {err && <div className="callout warn" role="alert" style={{ color: "var(--fail)", marginBottom: 16 }}>{err}</div>}
+      {err && <div className="callout warn section-gap" role="alert" style={{ color: "var(--fail)" }}>{err}</div>}
 
       {!res && !busy && !err && (
-        <div className="panel"><div className="state"><strong>No digest yet</strong>Choose a shift and generate one. The routing decision is explained next to the result.</div></div>
+        <WobblyBox className="panel" seed="digest-empty"><div className="state"><Icon name="digest" size={30} /><strong>No digest yet</strong>Choose a shift and generate one. The routing decision is explained next to the result.</div></WobblyBox>
       )}
 
       {res && (
         <div className="grid two">
-          <section className="panel" aria-label="Digest text">
-            <header><h2>Digest</h2><SourceChip inferenceSource={res.inferenceSource} model={res.model} hasLocalModel={deviceModel.availability === "available"} latencyMs={res.latencyMs} /></header>
+          <WobblyBox as="section" className="panel" aria-label="Digest text" seed="digest-text">
+            <header><Banner as="h2" tone="section">Digest</Banner><SourceChip inferenceSource={res.inferenceSource} model={res.model} hasLocalModel={deviceModel.availability === "available"} latencyMs={res.latencyMs} /></header>
             <div className="body"><p className="digest-text">{res.data}</p></div>
-          </section>
+          </WobblyBox>
 
           <div className="stack" style={{ alignContent: "start" }}>
-            <section className="panel" aria-label="Routing">
-              <header><h2>Which path ran, and why</h2></header>
+            <WobblyBox as="section" className="panel" aria-label="Routing" seed="digest-route">
+              <header><Banner as="h2" tone="section">Which path ran, and why</Banner></header>
               <div className="body stack">
-                <p style={{ margin: 0 }}><strong>{res.inferenceSource === "ON_DEVICE" ? "Ran on this device." : "Ran in the cloud."}</strong> {REASON_TEXT[res.reason]}</p>
+                <div className="route" aria-hidden="true">
+                  <WobblyBox className={`stop${res.inferenceSource === "ON_DEVICE" ? " on" : ""}`} seed="stop-device" shadow={false} radius={8}><Icon name="phone" size={22} /><span>This device</span></WobblyBox>
+                  <FatArrow length={54} />
+                  <WobblyBox className={`stop cloud${res.inferenceSource === "IN_CLOUD" ? " on" : ""}`} seed="stop-cloud" shadow={false} radius={8}><Icon name="cloud" size={22} /><span>Cloud</span></WobblyBox>
+                </div>
+                <p style={{ margin: 0 }}><strong className="hand" style={{ fontSize: 18 }}><Highlighter>{res.inferenceSource === "ON_DEVICE" ? "Ran on this device." : "Ran in the cloud."}</Highlighter></strong> {REASON_TEXT[res.reason]}</p>
                 <div>
-                  <div className="hint" style={{ display: "flex", justifyContent: "space-between" }}>
+                  <div className="hint" style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
                     <span>Estimated input: {res.tokensEst.toLocaleString()} tokens</span><span>Web on-device budget: {budget.toLocaleString()}</span>
                   </div>
-                  <div className={`meter${res.tokensEst > budget ? " over" : ""}`} role="img" aria-label={`${res.tokensEst} of ${budget} tokens`} style={{ marginTop: 6 }}>
-                    <span style={{ width: `${pct}%` }} />
-                  </div>
-                  <div className="hint" style={{ marginTop: 4 }}>{res.tokensEst > budget ? "Over budget, so it went to the cloud." : "Within budget."}</div>
+                  <Gauge value={res.tokensEst} budget={budget} seed="digest-gauge" label={`${res.tokensEst} of ${budget} tokens`} />
+                  <div className="hint" style={{ marginTop: 2 }}>{res.tokensEst > budget ? "Over budget, so it went to the cloud." : "Within budget."}</div>
                 </div>
                 <dl className="kv">
                   <dt>Mode</dt><dd>{res.mode}</dd><dt>Reason</dt><dd>{res.reason}</dd>
                   <dt>Model</dt><dd>{res.model}</dd><dt>Latency</dt><dd>{fmtMs(res.latencyMs)}</dd>
                 </dl>
               </div>
-            </section>
+            </WobblyBox>
 
-            <section className="panel" aria-label="Shift numbers">
-              <header><h2>Numbers behind it</h2><span className="hint">{res.stats.date} · {res.stats.shift ? `shift ${res.stats.shift}` : "all shifts"}</span></header>
+            <WobblyBox as="section" className="panel" aria-label="Shift numbers" seed="digest-numbers">
+              <header><Banner as="h2" tone="section">Numbers behind it</Banner><span className="hint">{res.stats.date} · {res.stats.shift ? `shift ${res.stats.shift}` : "all shifts"}</span></header>
               <div className="body stack">
                 <dl className="kv">
                   <dt>Inspections</dt><dd>{res.stats.totals.inspections}</dd>
@@ -93,7 +96,7 @@ export default function Digest() {
                     <ul className="list">{Object.entries(res.stats.byDefectClass).map(([k, v]) => <li key={k}>{DEFECT_LABELS[k as DefectClass] ?? "Unclassified"}: {v}</li>)}</ul></div>
                 )}
               </div>
-            </section>
+            </WobblyBox>
           </div>
         </div>
       )}
