@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="nk_ink">#0F172A</color>
-    <color name="nk_surface">#F8FAFC</color>
-    <color name="nk_pass">#15803D</color>
-    <color name="ic_launcher_background">#0F172A</color>
+    <color name="nk_paper">#FBF8F1</color>
+    <color name="nk_paper_night">#1F1E1C</color>
+    <color name="nk_ink">#1C1B19</color>
+    <color name="ic_launcher_background">#FBF8F1</color>
 </resources>
