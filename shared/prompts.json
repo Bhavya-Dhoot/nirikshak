@@ -17,6 +17,6 @@
     "v1": "Summarise this shift's QC results for a supervisor in at most 120 words:\ntotals, top defect classes, lines needing attention, one recommended action.\nPlain text only: no markdown, no bullets, no asterisks.\nData: {shift_stats_json}"
   },
   "T6": {
-    "v1": "Explain to a line inspector, in simple Hindi (Devanagari), why this pack failed and what to do next.\nMax 60 words, 3 numbered steps. Plain text only, no markdown. Failed checks: {failed_checks_json}. SKU: {sku_name}."
+    "v1": "Explain to a line inspector why this pack failed and what to do next.\nWrite the whole answer in Hindi using Devanagari script (for example: पैक, जाँच, बैच). Do not write Hindi in English letters. Keep codes, numbers and SKU names as they are.\nMax 60 words, 3 numbered steps. Plain text only, no markdown. Failed checks: {failed_checks_json}. SKU: {sku_name}."
   }
 }
