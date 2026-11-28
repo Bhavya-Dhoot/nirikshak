@@ -49,7 +49,7 @@ data class SecondOpinionResult(
 
 data class SecondOpinion(
     val status: String, // queued | running | done | error
-    val reason: String, // LOW_CONFIDENCE | CRITICAL | SCHEMA_ESCALATE
+    val reason: String, // LOW_CONFIDENCE | CRITICAL | SCHEMA_ESCALATE | NO_LOCAL_MODEL
     val imageSent: Boolean,
     val queuedAt: Long,
     val result: SecondOpinionResult? = null,

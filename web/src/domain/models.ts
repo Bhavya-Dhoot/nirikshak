@@ -86,7 +86,7 @@ export interface Disagreement {
 
 export interface SecondOpinion {
   status: JobStatus;
-  reason: "LOW_CONFIDENCE" | "CRITICAL" | "SCHEMA_ESCALATE";
+  reason: "LOW_CONFIDENCE" | "CRITICAL" | "SCHEMA_ESCALATE" | "NO_LOCAL_MODEL";
   imageSent: boolean;
   queuedAt: number;
   result?: {

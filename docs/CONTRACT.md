@@ -130,9 +130,16 @@ createdAt, clientCreatedAt
 ```
 Written in ONE batched write with the batch counter `FieldValue.increment(1)` (`passCount` / `failCount` / `reviewCount`) and, when needed, the `secondOpinion` cloud job. After creation an inspector may change only `secondOpinion`, `defectClass`, `note`, `updatedAt`. The device's verdict is never overwritten; the cloud result lives inside `secondOpinion`.
 
+No local model and offline (Android): T1 cannot run. Save the inspection as `NEEDS_REVIEW`, `inferenceSource: NONE`,
+`routingReason: NO_LOCAL_MODEL`, empty `checks`, and queue `so_{id}` with reason `NO_LOCAL_MODEL`. At drain time that job
+re-runs T1 `ONLY_IN_CLOUD` with the stored photo (this is a deferred read, so `imageSent: true` and the routing event
+counts the image), runs the Validator, and stores the outcome in `secondOpinion` with `agreesWithDevice: false`,
+`disagreements: []`, recommendation mapped from the cloud verdict (FAIL -> HOLD_PACK, NEEDS_REVIEW -> REINSPECT,
+PASS -> ACCEPT) and reason `"Deferred cloud read: no on-device model was available offline."`.
+
 `SecondOpinion`:
 ```
-status: JobStatus, reason: "LOW_CONFIDENCE" | "CRITICAL" | "SCHEMA_ESCALATE", imageSent: bool, queuedAt: epoch ms,
+status: JobStatus, reason: "LOW_CONFIDENCE" | "CRITICAL" | "SCHEMA_ESCALATE" | "NO_LOCAL_MODEL", imageSent: bool, queuedAt: epoch ms,
 result?: { extracted: Extracted, agreesWithDevice: bool, disagreements: [{field, deviceValue, yourValue}],
            recommendation: Recommendation, reason: string },
 checks?: Check[], verdict?: Verdict, severity?: Severity,   // Validator re-run on the cloud extraction
