@@ -65,7 +65,7 @@ function CapaDetail({ capa }: { capa: WithId<CapaDoc> }) {
         title={`CAPA for batch ${capa.batchId}`}
         actions={<SourceChip inferenceSource={capa.inferenceSource} model={capa.model} hasLocalModel={deviceModel.availability === "available"} latencyMs={capa.latencyMs} />}
       >
-        Drafted {fmtDateTime(capa.clientCreatedAt)} from {capa.inspectionIds.length} failed inspections. <Link to={`/batch/${capa.batchId}`}>Open batch</Link>
+        Drafted {fmtDateTime(capa.clientCreatedAt)} from {capa.inspectionIds.length} inspections on this batch. <Link to={`/batch/${capa.batchId}`}>Open batch</Link>
       </PageHead>
 
       <div className="capa-grid">

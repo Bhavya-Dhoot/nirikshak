@@ -26,18 +26,18 @@ export function fmtBytes(n: number): string {
 }
 
 export const CHECK_LABELS: Record<string, string> = {
-  batch_present: "Batch code printed",
-  mfg_present: "Manufacture date readable",
-  exp_present: "Expiry date readable",
+  batch_present: "Batch code",
+  mfg_present: "Manufacture date",
+  exp_present: "Expiry date",
   exp_after_mfg: "Expiry after manufacture",
-  not_expired: "Not expired",
-  shelf_life: "Minimum shelf life",
-  fssai_format: "FSSAI licence format",
-  mrp_present: "MRP printed",
-  net_qty_match: "Net quantity matches SKU",
-  veg_mark: "Veg mark present",
-  seal_intact: "Seal intact",
-  legible: "Label legible",
+  not_expired: "Expiry",
+  shelf_life: "Shelf life",
+  fssai_format: "FSSAI licence",
+  mrp_present: "MRP",
+  net_qty_match: "Net quantity",
+  veg_mark: "Veg mark",
+  seal_intact: "Seal",
+  legible: "Legibility",
 };
 export const checkLabel = (id: string) => CHECK_LABELS[id] ?? id.replace(/_/g, " ");
 

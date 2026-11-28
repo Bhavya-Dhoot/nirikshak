@@ -43,7 +43,7 @@ export default function Ledger() {
           <WobblyBox className="stop plain" seed="flow-queue" shadow={false} radius={8}><Icon name="hourglass" size={22} /><span>Queue</span></WobblyBox>
           <FatArrow length={54} />
           <WobblyBox className="stop plain" seed="flow-cloud" shadow={false} radius={8}><Icon name="cloud" size={22} /><span>Cloud</span></WobblyBox>
-          <span className="note-aside" style={{ marginLeft: 8 }}>prompt text only; the photo stays on this phone</span>
+          <span className="note-aside" style={{ marginLeft: 8 }}>{l.photosUploaded === 0 ? "prompt text only; the photo stays on the phone" : "photos leave a phone only when it has no on-device model"}</span>
         </div>
       </WobblyBox>
 
@@ -51,7 +51,7 @@ export default function Ledger() {
         <WobblyBox className="panel stat" seed="l-avoided"><div className="l">Cloud calls avoided</div><div className="n">{l.cloudCallsAvoided}</div><div className="s">one per on-device run</div></WobblyBox>
         <WobblyBox className="panel stat" seed="l-offline"><div className="l">Offline time</div><div className="n">{l.offlineMinutes.toFixed(1)} min</div><div className="s">inspections kept working</div></WobblyBox>
         <WobblyBox className="panel stat" seed="l-bytes"><div className="l">Bytes sent to cloud</div><div className="n">{fmtBytes(l.bytesToCloud)}</div><div className="s">prompt text, plus images if sent</div></WobblyBox>
-        <WobblyBox className="panel stat" seed="l-photos"><div className="l">Photos uploaded</div><div className="n" style={{ color: l.photosUploaded === 0 ? "var(--pass)" : "var(--review)" }}>{l.photosUploaded === 0 ? <Highlighter>{l.photosUploaded}</Highlighter> : l.photosUploaded}</div><div className="s">{l.photosUploaded === 0 ? "no pack photo left a device" : "a deferred cloud read sent a photo"}</div></WobblyBox>
+        <WobblyBox className="panel stat" seed="l-photos"><div className="l">Photos uploaded</div><div className="n" style={{ color: l.photosUploaded === 0 ? "var(--pass)" : "var(--review)" }}>{l.photosUploaded === 0 ? <Highlighter>{l.photosUploaded}</Highlighter> : l.photosUploaded}</div><div className="s">{l.photosUploaded === 0 ? "no pack photo left a device" : "from phones without an on-device model"}</div></WobblyBox>
       </div>
 
       <div className="grid two section-gap">
