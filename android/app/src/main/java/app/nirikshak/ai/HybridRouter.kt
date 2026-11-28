@@ -363,21 +363,22 @@ class HybridRouter(
      * `generateContent` and parsed by the tolerant ExtractionParser.
      */
     private suspend fun generate(model: GenerativeModel, shape: Shape, prompt: String, bitmap: Bitmap?): Pair<String, InferenceSource> {
-        val input = content {
+        fun input(text: String) = content {
             if (bitmap != null) image(bitmap)
-            text(prompt)
+            text(text)
         }
+        var objectPathFailed = false
         if (objectPathFailures.get() < OBJECT_PATH_GIVE_UP) {
             try {
                 when (shape) {
                     Shape.T1_OBJECT -> {
-                        val r = model.generateObject(T1Reading.firebaseAISchema(), input)
+                        val r = model.generateObject(T1Reading.firebaseAISchema(), input(prompt))
                         val o = r.getObject() ?: throw ModelOutputException("no object in response")
                         objectPathFailures.set(0)
                         return json.encodeToString(T1Reading.serializer(), o) to mapInferenceSource(r.response.inferenceSource)
                     }
                     Shape.T2_OBJECT -> {
-                        val r = model.generateObject(T2Reading.firebaseAISchema(), input)
+                        val r = model.generateObject(T2Reading.firebaseAISchema(), input(prompt))
                         val o = r.getObject() ?: throw ModelOutputException("no object in response")
                         objectPathFailures.set(0)
                         return o.defectClass to mapInferenceSource(r.response.inferenceSource)
@@ -388,12 +389,26 @@ class HybridRouter(
                 throw e
             } catch (e: Exception) {
                 if (OnDeviceErrors.isRoutingFailure(OnDeviceErrors.classify(e))) throw e
-                val n = objectPathFailures.incrementAndGet()
-                Log.w(TAG, "generateObject failed ($n), using generateContent: ${e.javaClass.simpleName} ${e.message}")
+                objectPathFailed = true
+                Log.w(TAG, "generateObject failed, trying generateContent: ${e.javaClass.simpleName} ${e.message}")
             }
         }
-        val r = model.generateContent(input)
-        return (r.text ?: throw ModelOutputException("empty response")) to mapInferenceSource(r.inferenceSource)
+        // generateContent path: the prompts do not name the JSON keys (the schema normally travels with generateObject),
+        // so spell them out, otherwise a reply with guessed keys would parse as an all-null reading.
+        val rawPrompt = when (shape) {
+            Shape.T1_OBJECT -> prompt + "\nReturn one JSON object only, matching this schema: " + schemas.schemaText("T1")
+            Shape.T2_OBJECT -> prompt + "\nAnswer with exactly one of: " + DefectClass.entries.joinToString(", ") { it.name }
+            else -> prompt
+        }
+        val r = model.generateContent(input(rawPrompt))
+        val text = r.text ?: throw ModelOutputException("empty response")
+        // Count the failure only now: the same request succeeded as plain text, so generateObject was the problem
+        // rather than the transport (App Check, network, quota), which must never switch the structured path off.
+        if (objectPathFailed) {
+            val n = objectPathFailures.incrementAndGet()
+            Log.w(TAG, "generateObject-only failures: $n of $OBJECT_PATH_GIVE_UP")
+        }
+        return text to mapInferenceSource(r.inferenceSource)
     }
 
     private fun emit(env: CallEnv, e: RoutingEvent) {

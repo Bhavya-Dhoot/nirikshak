@@ -53,7 +53,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    buildFeatures { compose = true; buildConfig = true }
+    buildFeatures { compose = true; buildConfig = true; resValues = true }
 
     sourceSets["main"].assets.directories.addAll(
         listOf("../../shared", seedAssetsDir.get().asFile.absolutePath)
