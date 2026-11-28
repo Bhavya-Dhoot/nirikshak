@@ -147,8 +147,16 @@ export interface CloudJob {
   clientCreatedAt: number;
 }
 
-/** T4 schema in shared/schemas.json is the source of truth; this is a loose mirror. */
-export type CapaReport = Record<string, unknown>;
+/** Mirrors the T4 schema in shared/schemas.json. */
+export interface CapaReport {
+  problemStatement: string;
+  suspectedRootCauses: { cause: string; evidenceInspectionIds: string[]; likelihood: Likelihood }[];
+  containment: string[];
+  correctiveActions: { action: string; owner: string; dueInDays: number }[];
+  preventiveActions: string[];
+  holdBatch: boolean;
+  rationale: string;
+}
 
 export interface Capa {
   batchId: string;
