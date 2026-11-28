@@ -6,6 +6,11 @@ activityCompose = "1.13.0"
 serialization = "1.13.0"
 coroutines = "1.11.0"
 junit = "4.13.2"
+# --- UI agent additions ---
+camerax = "1.4.2"
+navigationCompose = "2.9.0"
+lifecycleUi = "2.9.0"
+# --- end UI agent additions ---
 
 [libraries]
 androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
@@ -15,6 +20,16 @@ androidx-activity-compose = { module = "androidx.activity:activity-compose", ver
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 junit = { module = "junit:junit", version.ref = "junit" }
+# --- UI agent additions ---
+androidx-camera-core = { module = "androidx.camera:camera-core", version.ref = "camerax" }
+androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "camerax" }
+androidx-camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "camerax" }
+androidx-camera-view = { module = "androidx.camera:camera-view", version.ref = "camerax" }
+androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigationCompose" }
+androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycleUi" }
+androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycleUi" }
+androidx-compose-material-icons-extended = { module = "androidx.compose.material:material-icons-extended" }
+# --- end UI agent additions ---
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

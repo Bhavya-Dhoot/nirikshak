@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nirikshak</string>
+    <string name="tagline">Offline-first QC inspection for food packs. Point, shoot, get a verdict.</string>
+
+    <!-- Verdicts: English / Hindi secondary -->
+    <string name="verdict_pass_en">PASS</string>
+    <string name="verdict_fail_en">FAIL</string>
+    <string name="verdict_review_en">REVIEW</string>
+    <string name="verdict_pass_hi">पास</string>
+    <string name="verdict_fail_hi">फेल</string>
+    <string name="verdict_review_hi">जाँचें</string>
+
+    <!-- Primary actions: English / Hindi -->
+    <string name="action_join">Join demo plant / जुड़ें</string>
+    <string name="action_next_pack">Next pack / अगला पैक</string>
+    <string name="action_add_note">Add note / नोट जोड़ें</string>
+    <string name="action_explain_hindi">Explain in Hindi / हिंदी में समझाएँ</string>
+    <string name="action_start_inspecting">Start inspecting / जाँच शुरू करें</string>
+    <string name="action_sync_now">Sync now</string>
+    <string name="action_shutter">Take photo of pack label</string>
+
+    <string name="nav_inspect">Inspect</string>
+    <string name="nav_history">History</string>
+    <string name="nav_setup">Setup</string>
+    <string name="nav_model">Model</string>
+    <string name="nav_about">About</string>
+
+    <plurals name="offline_banner">
+        <item quantity="one">Offline. Inspections continue on this device. %1$d cloud job waiting.</item>
+        <item quantity="other">Offline. Inspections continue on this device. %1$d cloud jobs waiting.</item>
+    </plurals>
+    <string name="no_local_model_msg">This device has no on-device model. Using cloud.</string>
+    <string name="second_opinion_critical">Critical result. Cloud second opinion queued.</string>
+</resources>
