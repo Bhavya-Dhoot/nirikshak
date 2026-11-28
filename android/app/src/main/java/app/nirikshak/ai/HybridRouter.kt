@@ -204,7 +204,8 @@ class HybridRouter(
     suspend fun explainHindi(failedChecksJson: String, skuName: String, env: CallEnv): RouterRun<String> {
         val prompt = prompts.t6(failedChecksJson, skuName)
         val r = try {
-            cloudOnly(Task.T6, prompt, null, env, env.cfg.cloudModelName, jsonOut = false) { it.trim() }
+            // Interactive: the inspector waits for this, so it uses the fast model (measured 1.1 s vs 87 s).
+            cloudOnly(Task.T6, prompt, null, env, env.cfg.cloudLiteModelName, jsonOut = false) { it.trim() }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

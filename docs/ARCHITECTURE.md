@@ -72,7 +72,7 @@ web/src/
 ```
 
 ## Cloud models
-From Remote Config: `cloud_model_name` (default `gemini-3.8-flash`, used for T3, T4, T6) and `cloud_lite_model_name` (default `gemini-3.5-flash-lite`, used as the cloud side of T1, T2, T5). Do not use Gemini 2.5 names. Backend: Gemini Developer API.
+From Remote Config: `cloud_model_name` (default `gemini-3.8-flash`, used for the background reasoning tasks T3 and T4) and `cloud_lite_model_name` (default `gemini-3.5-flash-lite`, used for the interactive tasks: the cloud side of T1, T2, T5, and T6, which the inspector waits for). See DECISIONS 2026-11-29. Do not use Gemini 2.5 names. Backend: Gemini Developer API.
 
 ## Firestore data model
 ```

@@ -7,7 +7,8 @@ import { fillPrompt, promptTemplate } from "./prompts";
 
 /** T1/T2/T5 are the on-device-preferred (lite) tasks; T3/T4/T6 use the full cloud model. */
 export function cloudModelFor(task: Task, cfg: RoutingConfig): string {
-  return task === "T1" || task === "T2" || task === "T5" ? cfg.cloud_lite_model_name : cfg.cloud_model_name;
+  // Interactive tasks (T1, T2, T5, T6) use the fast model; background reasoning (T3 second opinion, T4 CAPA) the stronger one.
+  return task === "T3" || task === "T4" ? cfg.cloud_model_name : cfg.cloud_lite_model_name;
 }
 
 export type Parsed<T> = { ok: true; value: T } | { ok: false; error: string };

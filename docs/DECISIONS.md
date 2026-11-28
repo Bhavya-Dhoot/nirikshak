@@ -187,3 +187,7 @@ Evidence: `web/src/ai/quota.ts`, `android/.../ai/Quota.kt`, `docs/RESULTS.md`.
 
 **Billing stays disabled.**
 Why: the founder asked for minimal cost. The project is on Spark with billing disabled, so no call can be charged; quota limits fail closed instead. AI monitoring was left off in the AI Logic setup.
+
+**T6 (Hindi explainer) uses the fast cloud model.**
+Why: measured on the same prompt, `gemini-3.8-flash` took 87 s (default thinking) and 56.8 s (thinking LOW; MINIMAL is rejected with 400), while `gemini-3.5-flash-lite` answered in 1.1 s with usable Hindi. The inspector waits for T6, so it now uses `cloud_lite_model_name`. T3 and T4 run in the background queue and keep the stronger `cloud_model_name`.
+Evidence: live timings from the console on 2026-11-29; `web/src/ai/tasks.ts`, `android/.../ai/HybridRouter.kt`.

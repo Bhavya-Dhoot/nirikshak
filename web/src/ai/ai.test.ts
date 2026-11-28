@@ -61,8 +61,8 @@ describe("schemas and tasks", () => {
     expect(onDeviceSchema("T2")).toEqual(cloudSchema("T2"));
   });
   it("picks the cloud model per task", () => {
-    for (const t of ["T1", "T2", "T5"] as const) expect(cloudModelFor(t, DEFAULT_CONFIG)).toBe(DEFAULT_CONFIG.cloud_lite_model_name);
-    for (const t of ["T3", "T4", "T6"] as const) expect(cloudModelFor(t, DEFAULT_CONFIG)).toBe(DEFAULT_CONFIG.cloud_model_name);
+    for (const t of ["T1", "T2", "T5", "T6"] as const) expect(cloudModelFor(t, DEFAULT_CONFIG)).toBe(DEFAULT_CONFIG.cloud_lite_model_name);
+    for (const t of ["T3", "T4"] as const) expect(cloudModelFor(t, DEFAULT_CONFIG)).toBe(DEFAULT_CONFIG.cloud_model_name);
   });
   it("summarises at most 200 inspections", () => {
     const many = Array.from({ length: 250 }, (_, i) => ({
