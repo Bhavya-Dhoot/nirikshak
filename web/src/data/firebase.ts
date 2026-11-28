@@ -9,14 +9,15 @@ declare global {
   var FIREBASE_APPCHECK_DEBUG_TOKEN: boolean | string | undefined;
 }
 
-const env = import.meta.env;
+// Read each variable by its full name: aliasing import.meta.env makes Vite inline every VITE_* value
+// (including the dev-only App Check debug token) into the production bundle.
 const firebaseConfig = {
-  apiKey: env.VITE_FIREBASE_API_KEY as string | undefined,
-  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN as string | undefined,
-  projectId: env.VITE_FIREBASE_PROJECT_ID as string | undefined,
-  storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET as string | undefined,
-  messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID as string | undefined,
-  appId: env.VITE_FIREBASE_APP_ID as string | undefined,
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY as string | undefined,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN as string | undefined,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID as string | undefined,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET as string | undefined,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID as string | undefined,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID as string | undefined,
 };
 
 export const isFirebaseConfigured = Boolean(firebaseConfig.apiKey);
@@ -33,9 +34,9 @@ export function getServices(): Services {
 
   const app = initializeApp(firebaseConfig);
 
-  const siteKey = env.VITE_RECAPTCHA_SITE_KEY as string | undefined;
-  if (env.DEV) globalThis.FIREBASE_APPCHECK_DEBUG_TOKEN = (env.VITE_APPCHECK_DEBUG_TOKEN as string | undefined) || true;
-  if (siteKey || env.DEV) {
+  const siteKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY as string | undefined;
+  if (import.meta.env.DEV) globalThis.FIREBASE_APPCHECK_DEBUG_TOKEN = (import.meta.env.VITE_APPCHECK_DEBUG_TOKEN as string | undefined) || true;
+  if (siteKey || import.meta.env.DEV) {
     initializeAppCheck(app, {
       // The debug provider ignores the key in dev, so a placeholder is fine there.
       provider: new ReCaptchaEnterpriseProvider(siteKey || "dev-debug-no-site-key"),
