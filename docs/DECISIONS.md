@@ -158,3 +158,32 @@ Research notes referenced below: `docs/research/android-sdk.md` (Android, 2026-1
 ### Firebase project `nirik-fe193`
 - **Decision:** All deploys, App Check registration and seeding target the Firebase project `nirik-fe193`.
 - **Evidence:** `.firebaserc`.
+
+## 2026-11-29 — found during the live end-to-end test
+
+**T1 prompt v2 (seal definition), switched by Remote Config.**
+Why: on the phone, prompt v1 read a clean label's seal as `UNCLEAR` (so REVIEW) while every printed field was right; the seal instruction was too vague. v2 says what INTACT / DAMAGED / UNCLEAR mean. Both platforms already pick the T1 prompt by `prompt_t1_version`, so the switch was a Remote Config publish, no app release.
+Evidence: `shared/prompts.json` (T1.v2), `docs/RESULTS.md` (Android section: same label PASS after the switch).
+
+**SMS regions limited to India.**
+Why: Firebase Auth refused even the configured test numbers with error 17006 until an SMS region policy existed. `allowlistOnly: ["IN"]` keeps SMS abuse exposure minimal; test numbers send no SMS.
+Evidence: Identity Toolkit admin config `smsRegionConfig`.
+
+**Offline means "no validated non-VPN network".**
+Why: the test phone runs Tailscale. With Wi-Fi and mobile data off, the VPN stayed the app's validated default network, so the app never went offline. `Connectivity.kt` now requires a validated network that is not a VPN.
+Evidence: `android/app/src/main/java/app/nirikshak/data/Connectivity.kt`.
+
+**A deferred cloud read moves the batch counter.**
+Why: on a phone without an on-device model, offline scans are counted as REVIEW and read later in the cloud. If those reads found failures, the batch fail count never rose, so a cluster of offline failures could not trigger a CAPA. The drain now moves one count from review to the cloud verdict and runs the CAPA trigger; the inspection's own verdict is still never overwritten.
+Evidence: `CloudJobQueue.kt` (`runSecondOpinion`), `FirestoreRepo.kt` (`moveBatchCount`).
+
+**HTML is served `no-cache`; hashed assets are immutable.**
+Why: Firebase Hosting's default caching served a stale pre-rebrand `index.html` after a deploy.
+Evidence: `firebase.json` headers.
+
+**Free-tier rate limits are handled, not surfaced.**
+Why: `gemini-3.5-flash-lite` allows 15 requests per minute on the free tier; an unpaced 30-label eval hit 429 on 11 labels. Eval runs are paced (4.5 s) and retry once after Google's `retryDelay`; on Android a 429 during inspection defers the read like the no-local-model path, and queued jobs are released without spending an attempt.
+Evidence: `web/src/ai/quota.ts`, `android/.../ai/Quota.kt`, `docs/RESULTS.md`.
+
+**Billing stays disabled.**
+Why: the founder asked for minimal cost. The project is on Spark with billing disabled, so no call can be charged; quota limits fail closed instead. AI monitoring was left off in the AI Logic setup.
