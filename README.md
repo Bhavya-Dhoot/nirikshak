@@ -2,9 +2,7 @@
 
 **The QC inspector that keeps working in a dead zone.** Built for #BuildHybridAI 2026 with Firebase AI Logic hybrid inference.
 
-[Video](TODO(link)) | [Web console](https://nirik-fe193.web.app) | [Android APK](TODO(link))
-
-`TODO(link)`: replace the three links above with the public YouTube video, the Firebase Hosting URL and the GitHub Release APK before submitting.
+[Video](TODO(link)) | [Web console](https://nirik-fe193.web.app) | [Android APK](https://github.com/Bhavya-Dhoot/nirikshak/releases/download/v1.0.0/nirikshak-v1.0.0.apk) | [Measured results](docs/RESULTS.md)
 
 *Nirikshak* is Hindi for "inspector".
 
@@ -66,19 +64,24 @@ No custom backend: Firebase client SDKs only, plus one optional seeding script. 
 ### Web (under 5 minutes, no install)
 1. Open the web console at https://nirik-fe193.web.app in desktop Chrome.
 2. Choose **Join as supervisor** and enter `DEMO-SUPERVISOR`.
-3. Open a seeded batch from the batch list.
-4. Click **Generate CAPA** to get a root-cause and corrective-action report; review it and approve (hold or release).
-5. Open the **Ledger** to see the on-device versus cloud split, latency and data sent to cloud.
+3. The **Feed** shows every inspection live, with where it ran. Batch `B-OC-2611A` already has failures and an approved CAPA from our end-to-end test; open it to see the report, the evidence links and the HOLD.
+4. Open another batch and click **Generate CAPA**, or open **Digest** for a shift summary routed by size.
+5. Open the **Ledger** to see where every call ran and why, latency per path, offline minutes and bytes and photos sent to cloud.
+6. In desktop Chrome, click **Download model** in the header to fetch Chrome's built-in Gemini Nano, then run **Eval > Run on-device preferred** to read the 30 seed labels on your own machine.
 
 If the console shows no data, the demo org has not been seeded; see "Run locally".
 
 ### Android
-1. Install the APK from `TODO(link)` (allow installs from unknown sources). This build uses the App Check debug provider so that sideloaded installs can reach the AI backend (see Data and privacy).
-2. **Join demo plant** with `DEMO-PLANT`.
-3. Open the Model screen to see whether on-device Gemini Nano is available on your phone.
-4. Pick a line and SKU, then scan the labels in `seed/labels/` (open them on a second screen). `seed/label_manifest.json` lists the known defect in each of the 30 labels.
+1. Install the [APK from the v1.0.0 release](https://github.com/Bhavya-Dhoot/nirikshak/releases/tag/v1.0.0) (allow installs from unknown sources). This build uses the App Check debug provider so that sideloaded installs can reach the AI backend (see Data and privacy).
+2. Sign in with Google, email, phone or **Try the demo (no account)**. For phone, the test number `+91 99999 00001` with code `123456` works without an SMS.
+3. **Join demo plant** with `DEMO-PLANT`.
+4. Open the Model screen to see whether on-device Gemini Nano is available on your phone.
+5. Pick a line and SKU, then scan the labels in `seed/labels/` (open them on a second screen, or copy them to the phone and use **Gallery**). `seed/label_manifest.json` lists the known defect in each of the 30 labels.
+6. Turn on airplane mode (and Wi-Fi off) and keep scanning: results are saved and cloud work is queued. Turn the network back on and watch the queue drain.
 
-Without a Nano-capable phone, the app still works: it uses cloud inference and shows "Cloud (no local model)".
+Without a Nano-capable phone, the app still works: it uses cloud inference and shows "Cloud (no local model)". Offline, it saves the pack as REVIEW and queues a cloud read for when the network returns.
+
+**Honest status.** Our only test phone has no on-device Gemini Nano, so the Android on-device path is built but has not been measured on hardware; on-device reading was measured in Chrome instead (see [Results](docs/RESULTS.md)). Everything else on Android, including offline queueing, sync, CAPA and HOLD, was tested end to end on a real phone.
 
 ## On-device requirements
 **Android.** A phone with AICore and Gemini Nano support (the Model screen reports `unavailable`, `downloadable`, `downloading` or `available`, plus the base model name). Android 8.0 or later (minSdk 26). The app must be in the foreground for on-device inference. The `PREVIEW` model category needs enrolment in the AICore Developer Preview. Not supported with an unlocked bootloader. The supported device list is at https://developers.google.com/ml-kit/genai.
@@ -88,7 +91,7 @@ Without a Nano-capable phone, the app still works: it uses cloud inference and s
 ## Run locally
 Prerequisites: Node.js, JDK 17, Android SDK, Firebase CLI, gcloud.
 
-1. **Firebase project.** Create one and enable Firestore, Anonymous Auth, Remote Config, Hosting, App Check, and Firebase AI Logic with the Gemini Developer API. This repo uses the project in `.firebaserc`; use your own with `firebase use <project-id>`.
+1. **Firebase project.** Create one and enable Firestore, Authentication (Anonymous, Email/Password, Google, Phone with an SMS region policy), Remote Config, Hosting, App Check, and Firebase AI Logic with the Gemini Developer API. This repo uses the project in `.firebaserc`; use your own with `firebase use <project-id>`.
 2. **Web config.** `cp web/.env.example web/.env.local` and fill in the web app's Firebase config values and `VITE_RECAPTCHA_SITE_KEY`. Then:
    ```
    cd web
@@ -112,7 +115,15 @@ Prerequisites: Node.js, JDK 17, Android SDK, Firebase CLI, gcloud.
 To change routing without a release, edit the parameters in the Firebase console under Remote Config (for example `ondevice_conf_threshold`) and publish; the apps pick up the change on refresh.
 
 ## Results
-Measured accuracy and latency per inference path on the 30-label seed set are in [`docs/RESULTS.md`](docs/RESULTS.md). We publish only measured numbers; if a path has no row there, it was not measured. We have not yet verified the Android on-device path on a Nano device, so any on-device claim is limited to what `docs/RESULTS.md` states.
+Measured on the 30 synthetic seed labels (details and caveats in [`docs/RESULTS.md`](docs/RESULTS.md)):
+
+| Path | Fields correct | Verdicts correct | Median latency |
+|---|---|---|---|
+| Cloud, `gemini-3.5-flash-lite` | 240 / 240 | 30 / 30 | 1.4 s |
+| On-device, Chrome built-in Gemini Nano (Chrome 158, laptop CPU path) | 238 / 240 | 28 / 30 | 24.5 s |
+| On-device, Android Gemini Nano | not measured (no Nano phone available) | | |
+
+The two on-device misses were a torn seal and a missing veg mark, the subtle visual defects that the cloud second opinion exists for. The seed labels are clean synthetic renders, so real pack photos will score lower. We publish only measured numbers.
 
 ## Data and privacy
 Synthetic data only: the SKUs, batches and 30 label images are generated by `seed/generate_labels.py`. No real company names, labels or people. Pack photos stay on the device by default; a second opinion sends the photo only when the Remote Config flag `second_opinion_send_image` is true. The one exception is a deferred cloud read when there is no local model and no network. That case is flagged on the card and counted in the ledger's "photos uploaded".
