@@ -4,12 +4,17 @@ import android.content.Context
 import android.graphics.BitmapFactory
 import app.nirikshak.ai.CallEnv
 import app.nirikshak.ai.HybridRouter
+import app.nirikshak.ai.QuotaException
+import app.nirikshak.ai.T1Outcome
+import app.nirikshak.ai.friendlyAiError
 import app.nirikshak.domain.Extracted
 import app.nirikshak.domain.InferenceSource
 import app.nirikshak.domain.Sku
 import app.nirikshak.domain.Validator
 import app.nirikshak.domain.Verdict
+import android.os.SystemClock
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
@@ -60,6 +65,8 @@ class EvalRunner(
     private val env: () -> CallEnv,
     private val loadSkus: () -> List<Sku>,
 ) {
+    private companion object { const val CLOUD_SPACING_MS = 4_500L }
+
     private class Item(val file: String, val skuId: String, val expectedVerdict: Verdict, val expectedFailed: String?, val truth: Map<String, String?>)
 
     private fun readAsset(path: String): String = context.assets.open(path).bufferedReader().use { it.readText() }
@@ -80,17 +87,32 @@ class EvalRunner(
         val skus = loadSkus().associateBy { it.id }
         val today = LocalDate.now()
         val rows = mutableListOf<EvalRow>()
+        var lastCloudStart = 0L
         onProgress(0, items.size)
         for ((i, item) in items.withIndex()) {
             rows += try {
                 val sku = skus[item.skuId] ?: error("unknown sku ${item.skuId}")
                 val bmp = context.assets.open("seed/labels/${item.file}").use { BitmapFactory.decodeStream(it) }
                     ?: error("cannot decode ${item.file}")
-                val o = router.extractT1(bmp, sku, env().copy(forceCloud = forceCloud, logEvents = false, refId = null))
+                // Free tier allows 15 requests/min: keep cloud calls 4.5 s apart, and after a 429 wait Google's delay once.
+                suspend fun call(): T1Outcome {
+                    val e = env()
+                    val cloud = forceCloud || e.model.state != ModelState.AVAILABLE
+                    if (cloud) {
+                        val wait = lastCloudStart + CLOUD_SPACING_MS - SystemClock.elapsedRealtime()
+                        if (wait > 0) delay(wait)
+                        lastCloudStart = SystemClock.elapsedRealtime()
+                    }
+                    return router.extractT1(bmp, sku, e.copy(forceCloud = forceCloud, logEvents = false, refId = null))
+                }
+                var o = call()
+                val quotaWait = o.quotaRetryMs
+                if (quotaWait != null) { delay(quotaWait + 500); o = call() }
                 val ex = o.extracted
                 if (ex == null) {
                     EvalRow(item.file, item.skuId, item.expectedVerdict, item.expectedFailed, null, emptyList(), 0, EvalCompare.FIELDS.size,
-                        o.inferenceSource, o.model, o.latencyMs, "No reading (${o.reason})")
+                        o.inferenceSource, o.model, o.latencyMs,
+                        o.quotaRetryMs?.let { QuotaException(it).message } ?: "No reading (${o.reason})")
                 } else {
                     val v = Validator.validate(ex, sku, today)
                     EvalRow(item.file, item.skuId, item.expectedVerdict, item.expectedFailed, v.verdict,
@@ -101,7 +123,7 @@ class EvalRunner(
                 throw e
             } catch (e: Exception) {
                 EvalRow(item.file, item.skuId, item.expectedVerdict, item.expectedFailed, null, emptyList(), 0,
-                    EvalCompare.FIELDS.size, InferenceSource.NONE, "", 0, e.message ?: e.javaClass.simpleName)
+                    EvalCompare.FIELDS.size, InferenceSource.NONE, "", 0, friendlyAiError(e))
             }
             onProgress(i + 1, items.size)
         }

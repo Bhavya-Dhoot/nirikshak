@@ -190,7 +190,7 @@ export interface Batch {
 
 export interface RoutingEvent {
   task: Task;
-  modeRequested: Mode;
+  modeRequested: Mode | null;
   inferenceSource: InferenceSource;
   reason: Reason;
   latencyMs: number;

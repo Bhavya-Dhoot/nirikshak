@@ -372,6 +372,14 @@ class FirestoreRepo(private val db: FirebaseFirestore, private val images: Image
         org(s).collection("cloudJobs").document(jobId).update(m).await()
     }
 
+    /** Gives a claimed job back after a quota (429) hit: queued again and the attempt claimJob counted is taken back. */
+    suspend fun releaseJob(s: Session, jobId: String) {
+        org(s).collection("cloudJobs").document(jobId).update(mapOf(
+            "status" to "queued", "claimedBy" to null, "attempts" to FieldValue.increment(-1),
+            "updatedAt" to FieldValue.serverTimestamp(),
+        )).await()
+    }
+
     /** Only the fields the rules allow an inspector to change: secondOpinion + updatedAt. */
     suspend fun writeSecondOpinion(s: Session, inspectionId: String, so: SecondOpinion) {
         org(s).collection("inspections").document(inspectionId)
