@@ -18,7 +18,7 @@ data class RoutingConfig(
     val maxOndeviceTokensWeb: Int = 6000,
     val capaTriggerFailCount: Int = 3,
     val defectTaxonomyVersion: String = "v1",
-    val promptT1Version: String = "v1",
+    val promptT1Version: String = "v2",
 )
 
 enum class Platform { android, web }

@@ -10,6 +10,6 @@
     "max_ondevice_tokens_web":     {"defaultValue": {"value": "6000"},                  "description": "Estimated input token budget for on-device in Chrome", "valueType": "NUMBER"},
     "capa_trigger_fail_count":     {"defaultValue": {"value": "3"},                     "description": "Failures on one batch that trigger a CAPA job", "valueType": "NUMBER"},
     "defect_taxonomy_version":     {"defaultValue": {"value": "v1"},                    "valueType": "STRING"},
-    "prompt_t1_version":           {"defaultValue": {"value": "v1"},                    "valueType": "STRING"}
+    "prompt_t1_version":           {"defaultValue": {"value": "v2"},                    "valueType": "STRING"}
   }
 }

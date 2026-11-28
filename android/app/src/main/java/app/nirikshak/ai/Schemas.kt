@@ -37,7 +37,7 @@ data class T1Reading(
     val netQty: String? = null,
     @Guide(description = "Veg mark visibility", enumValues = ["PRESENT", "ABSENT", "UNCLEAR"])
     val vegMark: String = "UNCLEAR",
-    @Guide(description = "Seal condition", enumValues = ["INTACT", "DAMAGED", "UNCLEAR"])
+    @Guide(description = "Sealed edge or tear strip: INTACT if closed with no tear, cut or opening; DAMAGED if torn, cut or open; UNCLEAR only if the sealed edge is not in the photo", enumValues = ["INTACT", "DAMAGED", "UNCLEAR"])
     val seal: String = "UNCLEAR",
     @Guide(description = "Print legibility", enumValues = ["GOOD", "POOR"])
     val legibility: String = "POOR",

@@ -26,7 +26,7 @@ export const DEFAULT_CONFIG: RoutingConfig = {
   max_ondevice_tokens_web: 6000,
   capa_trigger_fail_count: 3,
   defect_taxonomy_version: "v1",
-  prompt_t1_version: "v1",
+  prompt_t1_version: "v2",
 };
 
 export interface DecideInput {
