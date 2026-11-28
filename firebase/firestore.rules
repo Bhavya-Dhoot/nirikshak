@@ -1,0 +1,75 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function memberPath(orgId) { return /databases/$(database)/documents/orgs/$(orgId)/members/$(request.auth.uid); }
+    function isMember(orgId) { return signedIn() && exists(memberPath(orgId)); }
+    function isSupervisor(orgId) { return isMember(orgId) && get(memberPath(orgId)).data.role == 'supervisor'; }
+
+    // Invite codes are read by id only (no listing).
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow list, write: if false;
+    }
+
+    match /orgs/{orgId} {
+      allow get: if isMember(orgId);
+      allow list, write: if false;
+
+      match /members/{uid} {
+        allow read: if isMember(orgId);
+        // Join: caller creates only their own member doc, with the role the invite grants.
+        allow create: if signedIn()
+          && uid == request.auth.uid
+          && request.resource.data.inviteCode is string
+          && exists(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode))
+          && get(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)).data.orgId == orgId
+          && get(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)).data.role == request.resource.data.role;
+        allow update, delete: if false;
+      }
+
+      match /skus/{skuId} {
+        allow read: if isMember(orgId);
+        allow write: if isSupervisor(orgId);
+      }
+
+      match /batches/{batchId} {
+        allow read: if isMember(orgId);
+        allow create: if isMember(orgId);
+        // Inspectors may only move counters; supervisors may change anything (hold / release).
+        allow update: if isSupervisor(orgId)
+          || (isMember(orgId) && request.resource.data.diff(resource.data).affectedKeys()
+                .hasOnly(['passCount', 'failCount', 'reviewCount', 'updatedAt']));
+        allow delete: if false;
+      }
+
+      match /inspections/{id} {
+        allow read: if isMember(orgId);
+        allow create: if isMember(orgId) && request.resource.data.inspectorUid == request.auth.uid;
+        // Immutable, except attaching a second opinion / note, or supervisor edits.
+        allow update: if isSupervisor(orgId)
+          || (isMember(orgId) && request.resource.data.diff(resource.data).affectedKeys()
+                .hasOnly(['secondOpinion', 'defectClass', 'note', 'updatedAt']));
+        allow delete: if false;
+      }
+
+      match /cloudJobs/{id} {
+        allow read, create, update: if isMember(orgId);
+        allow delete: if false;
+      }
+
+      match /capas/{id} {
+        allow read: if isMember(orgId);
+        allow create: if isMember(orgId) && request.resource.data.status == 'draft';
+        allow update: if isSupervisor(orgId);
+        allow delete: if false;
+      }
+
+      match /routingEvents/{id} {
+        allow read, create: if isMember(orgId);
+        allow update, delete: if false;
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "indexes": [
+    {"collectionGroup": "inspections", "queryScope": "COLLECTION",
+     "fields": [{"fieldPath": "batchId", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}]},
+    {"collectionGroup": "inspections", "queryScope": "COLLECTION",
+     "fields": [{"fieldPath": "verdict", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}]},
+    {"collectionGroup": "cloudJobs", "queryScope": "COLLECTION",
+     "fields": [{"fieldPath": "status", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "ASCENDING"}]},
+    {"collectionGroup": "capas", "queryScope": "COLLECTION",
+     "fields": [{"fieldPath": "batchId", "order": "ASCENDING"}, {"fieldPath": "createdAt", "order": "DESCENDING"}]}
+  ],
+  "fieldOverrides": []
+}

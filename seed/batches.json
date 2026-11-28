@@ -1,0 +1,12 @@
+{
+  "org": {"id": "demo-plant", "name": "Sunrise Foods (demo)", "plant": "Demo Plant 1"},
+  "invites": [
+    {"code": "DEMO-PLANT", "orgId": "demo-plant", "role": "inspector"},
+    {"code": "DEMO-SUPERVISOR", "orgId": "demo-plant", "role": "supervisor"}
+  ],
+  "batches": [
+    {"id": "B-OC-2611A", "skuId": "sku-oat-cookies-200", "line": "Line 1", "shift": "A", "status": "open"},
+    {"id": "B-MB-2611A", "skuId": "sku-millet-bar-40",   "line": "Line 2", "shift": "A", "status": "open"},
+    {"id": "B-MG-2811B", "skuId": "sku-multigrain-400",  "line": "Line 3", "shift": "B", "status": "open"}
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "parameters": {
+    "cloud_model_name":            {"defaultValue": {"value": "gemini-3.8-flash"},      "description": "Cloud model for second opinion, CAPA, explainer", "valueType": "STRING"},
+    "cloud_lite_model_name":       {"defaultValue": {"value": "gemini-3.5-flash-lite"}, "description": "Cloud side of on-device-preferred tasks", "valueType": "STRING"},
+    "ondevice_model_category":     {"defaultValue": {"value": "PREVIEW"},               "description": "Android on-device model category: STABLE, PREVIEW, PREVIEW_FAST", "valueType": "STRING"},
+    "ondevice_conf_threshold":     {"defaultValue": {"value": "0.75"},                  "description": "Below this, queue a cloud second opinion", "valueType": "NUMBER"},
+    "critical_always_cloud":       {"defaultValue": {"value": "true"},                  "description": "CRITICAL on-device results get a cloud second opinion", "valueType": "BOOLEAN"},
+    "second_opinion_send_image":   {"defaultValue": {"value": "false"},                 "description": "Send the pack photo with a second opinion", "valueType": "BOOLEAN"},
+    "max_ondevice_tokens_android": {"defaultValue": {"value": "3000"},                  "description": "Estimated input token budget for on-device on Android", "valueType": "NUMBER"},
+    "max_ondevice_tokens_web":     {"defaultValue": {"value": "6000"},                  "description": "Estimated input token budget for on-device in Chrome", "valueType": "NUMBER"},
+    "capa_trigger_fail_count":     {"defaultValue": {"value": "3"},                     "description": "Failures on one batch that trigger a CAPA job", "valueType": "NUMBER"},
+    "defect_taxonomy_version":     {"defaultValue": {"value": "v1"},                    "valueType": "STRING"},
+    "prompt_t1_version":           {"defaultValue": {"value": "v1"},                    "valueType": "STRING"}
+  }
+}

@@ -1,0 +1,5 @@
+[
+  {"id": "sku-oat-cookies-200", "name": "Sunrise Oat Cookies 200 g",   "netQty": "200 g", "minShelfLifeDays": 90,  "requiredFields": ["batchCode","mfgDate","expDate","mrp","fssaiLicence","netQty","vegMark"]},
+  {"id": "sku-millet-bar-40",   "name": "Sunrise Millet Bar 40 g",     "netQty": "40 g",  "minShelfLifeDays": 120, "requiredFields": ["batchCode","mfgDate","expDate","mrp","fssaiLicence","netQty","vegMark"]},
+  {"id": "sku-multigrain-400",  "name": "Sunrise Multigrain Bread 400 g", "netQty": "400 g", "minShelfLifeDays": 3, "requiredFields": ["batchCode","mfgDate","expDate","mrp","fssaiLicence","netQty","vegMark"]}
+]

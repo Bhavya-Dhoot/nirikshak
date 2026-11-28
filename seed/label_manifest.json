@@ -1,0 +1,512 @@
+[
+  {
+    "file": "label_01.png",
+    "skuId": "sku-millet-bar-40",
+    "defect": null,
+    "expectedVerdict": "PASS",
+    "expectedFailedCheck": null,
+    "truth": {
+      "batchCode": "MI2211A60",
+      "mfgDate": "2026-11-22",
+      "expDate": "2027-08-19",
+      "mrp": "Rs 20.00",
+      "fssaiLicence": "11815908301661",
+      "netQty": "40 g",
+      "vegMark": "PRESENT",
+      "seal": "INTACT"
+    }
+  },
+  {
+    "file": "label_02.png",
+    "skuId": "sku-multigrain-400",
+    "defect": null,
+    "expectedVerdict": "PASS",
+    "expectedFailedCheck": null,
+    "truth": {
+      "batchCode": "MU2411A80",
+      "mfgDate": "2026-11-24",
+      "expDate": "2026-12-30",
+      "mrp": "Rs 85.00",
+      "fssaiLicence": "10913909960308",
+      "netQty": "400 g",
+      "vegMark": "PRESENT",
+      "seal": "INTACT"
+    }
+  },
+  {
+    "file": "label_03.png",
+    "skuId": "sku-oat-cookies-200",
+    "defect": null,
+    "expectedVerdict": "PASS",
+    "expectedFailedCheck": null,
+    "truth": {
+      "batchCode": "OA2511B63",
+      "mfgDate": "2026-11-25",
+      "expDate": "2027-06-23",
+      "mrp": "Rs 45.00",
+      "fssaiLicence": "18194821993518",
+      "netQty": "200 g",
+      "vegMark": "PRESENT",
+      "seal": "INTACT"
+    }
+  },
+  {
+    "file": "label_04.png",
+    "skuId": "sku-millet-bar-40",
+    "defect": null,
+    "expectedVerdict": "PASS",
+    "expectedFailedCheck": null,
+    "truth": {
+      "batchCode": "MI2611C17",
+      "mfgDate": "2026-11-26",
+      "expDate": "2027-08-23",
+      "mrp": "Rs 45.00",
+      "fssaiLicence": "17865797543231",
+      "netQty": "40 g",
+      "vegMark": "PRESENT",
+      "seal": "INTACT"
+    }
+  },
+  {
+    "file": "label_05.png",
+    "skuId": "sku-multigrain-400",
+    "defect": null,
+    "expectedVerdict": "PASS",
+    "expectedFailedCheck": null,
+    "truth": {
+      "batchCode": "MU1811B77",
+      "mfgDate": "2026-11-18",
+      "expDate": "2026-12-24",
+      "mrp": "Rs 85.00",
+      "fssaiLicence": "15749118625276",
+      "netQty": "400 g",
+      "vegMark": "PRESENT",
+      "seal": "INTACT"
+    }
+  },
+  {
+    "file": "label_06.png",
+    "skuId": "sku-oat-cookies-200",
+    "defect": null,
+    "expectedVerdict": "PASS",
+    "expectedFailedCheck": null,
+    "truth": {
+      "batchCode": "OA2711C19",
+      "mfgDate": "2026-11-27",
+      "expDate": "2027-06-25",
+      "mrp": "Rs 60.00",
+      "fssaiLicence": "15597971147104",
+      "netQty": "200 g",
+      "vegMark": "PRESENT",
+      "seal": "INTACT"
+    }
+  },
+  {
+    "file": "label_07.png",
+    "skuId": "sku-millet-bar-40",
+    "defect": null,
+    "expectedVerdict": "PASS",
+    "expectedFailedCheck": null,
+    "truth": {
+      "batchCode": "MI1811C67",
+      "mfgDate": "2026-11-18",
+      "expDate": "2027-08-15",
+      "mrp": "Rs 60.00",
+      "fssaiLicence": "16507529170342",
+      "netQty": "40 g",
+      "vegMark": "PRESENT",
+      "seal": "INTACT"
+    }
+  },
+  {
+    "file": "label_08.png",
+    "skuId": "sku-multigrain-400",
+    "defect": null,
+    "expectedVerdict": "PASS",
+    "expectedFailedCheck": null,
+    "truth": {
+      "batchCode": "MU2411B60",
+      "mfgDate": "2026-11-24",
+      "expDate": "2026-12-30",
+      "mrp": "Rs 85.00",
+      "fssaiLicence": "11276842684656",
+      "netQty": "400 g",
+      "vegMark": "PRESENT",
+      "seal": "INTACT"
+    }
+  },
+  {
+    "file": "label_09.png",
+    "skuId": "sku-oat-cookies-200",
+    "defect": null,
+    "expectedVerdict": "PASS",
+    "expectedFailedCheck": null,
+    "truth": {
+      "batchCode": "OA2411A20",
+      "mfgDate": "2026-11-24",
+      "expDate": "2027-06-22",
+      "mrp": "Rs 45.00",
+      "fssaiLicence": "12330792440268",
+      "netQty": "200 g",
+      "vegMark": "PRESENT",
+      "seal": "INTACT"
+    }
+  },
+  {
+    "file": "label_10.png",
+    "skuId": "sku-millet-bar-40",
+    "defect": null,
+    "expectedVerdict": "PASS",
+    "expectedFailedCheck": null,
+    "truth": {
+      "batchCode": "MI2211C82",
+      "mfgDate": "2026-11-22",
+      "expDate": "2027-08-19",
+      "mrp": "Rs 60.00",
+      "fssaiLicence": "12890786666176",
+      "netQty": "40 g",
+      "vegMark": "PRESENT",
+      "seal": "INTACT"
+    }
+  },
+  {
+    "file": "label_11.png",
+    "skuId": "sku-multigrain-400",
+    "defect": null,
+    "expectedVerdict": "PASS",
+    "expectedFailedCheck": null,
+    "truth": {
+      "batchCode": "MU2711A18",
+      "mfgDate": "2026-11-27",
+      "expDate": "2027-01-02",
+      "mrp": "Rs 45.00",
+      "fssaiLicence": "17215901092815",
+      "netQty": "400 g",
+      "vegMark": "PRESENT",
+      "seal": "INTACT"
+    }
+  },
+  {
+    "file": "label_12.png",
+    "skuId": "sku-oat-cookies-200",
+    "defect": null,
+    "expectedVerdict": "PASS",
+    "expectedFailedCheck": null,
+    "truth": {
+      "batchCode": "OA1811A19",
+      "mfgDate": "2026-11-18",
+      "expDate": "2027-06-16",
+      "mrp": "Rs 45.00",
+      "fssaiLicence": "19624595711777",
+      "netQty": "200 g",
+      "vegMark": "PRESENT",
+      "seal": "INTACT"
+    }
+  },
+  {
+    "file": "label_13.png",
+    "skuId": "sku-millet-bar-40",
+    "defect": null,
+    "expectedVerdict": "PASS",
+    "expectedFailedCheck": null,
+    "truth": {
+      "batchCode": "MI2011B20",
+      "mfgDate": "2026-11-20",
+      "expDate": "2027-08-17",
+      "mrp": "Rs 45.00",
+      "fssaiLicence": "11547280385280",
+      "netQty": "40 g",
+      "vegMark": "PRESENT",
+      "seal": "INTACT"
+    }
+  },
+  {
+    "file": "label_14.png",
+    "skuId": "sku-multigrain-400",
+    "defect": null,
+    "expectedVerdict": "PASS",
+    "expectedFailedCheck": null,
+    "truth": {
+      "batchCode": "MU1911B92",
+      "mfgDate": "2026-11-19",
+      "expDate": "2026-12-25",
+      "mrp": "Rs 20.00",
+      "fssaiLicence": "14852538885393",
+      "netQty": "400 g",
+      "vegMark": "PRESENT",
+      "seal": "INTACT"
+    }
+  },
+  {
+    "file": "label_15.png",
+    "skuId": "sku-oat-cookies-200",
+    "defect": null,
+    "expectedVerdict": "PASS",
+    "expectedFailedCheck": null,
+    "truth": {
+      "batchCode": "OA2411B39",
+      "mfgDate": "2026-11-24",
+      "expDate": "2027-06-22",
+      "mrp": "Rs 45.00",
+      "fssaiLicence": "18750047439575",
+      "netQty": "200 g",
+      "vegMark": "PRESENT",
+      "seal": "INTACT"
+    }
+  },
+  {
+    "file": "label_16.png",
+    "skuId": "sku-millet-bar-40",
+    "defect": null,
+    "expectedVerdict": "PASS",
+    "expectedFailedCheck": null,
+    "truth": {
+      "batchCode": "MI2211A38",
+      "mfgDate": "2026-11-22",
+      "expDate": "2027-08-19",
+      "mrp": "Rs 20.00",
+      "fssaiLicence": "13735379907511",
+      "netQty": "40 g",
+      "vegMark": "PRESENT",
+      "seal": "INTACT"
+    }
+  },
+  {
+    "file": "label_17.png",
+    "skuId": "sku-multigrain-400",
+    "defect": null,
+    "expectedVerdict": "PASS",
+    "expectedFailedCheck": null,
+    "truth": {
+      "batchCode": "MU2111C35",
+      "mfgDate": "2026-11-21",
+      "expDate": "2026-12-27",
+      "mrp": "Rs 85.00",
+      "fssaiLicence": "12651676122202",
+      "netQty": "400 g",
+      "vegMark": "PRESENT",
+      "seal": "INTACT"
+    }
+  },
+  {
+    "file": "label_18.png",
+    "skuId": "sku-oat-cookies-200",
+    "defect": null,
+    "expectedVerdict": "PASS",
+    "expectedFailedCheck": null,
+    "truth": {
+      "batchCode": "OA1811B93",
+      "mfgDate": "2026-11-18",
+      "expDate": "2027-06-16",
+      "mrp": "Rs 45.00",
+      "fssaiLicence": "19975288200182",
+      "netQty": "200 g",
+      "vegMark": "PRESENT",
+      "seal": "INTACT"
+    }
+  },
+  {
+    "file": "label_19.png",
+    "skuId": "sku-millet-bar-40",
+    "defect": null,
+    "expectedVerdict": "PASS",
+    "expectedFailedCheck": null,
+    "truth": {
+      "batchCode": "MI2111A37",
+      "mfgDate": "2026-11-21",
+      "expDate": "2027-08-18",
+      "mrp": "Rs 20.00",
+      "fssaiLicence": "14348395486205",
+      "netQty": "40 g",
+      "vegMark": "PRESENT",
+      "seal": "INTACT"
+    }
+  },
+  {
+    "file": "label_20.png",
+    "skuId": "sku-multigrain-400",
+    "defect": null,
+    "expectedVerdict": "PASS",
+    "expectedFailedCheck": null,
+    "truth": {
+      "batchCode": "MU2011C84",
+      "mfgDate": "2026-11-20",
+      "expDate": "2026-12-26",
+      "mrp": "Rs 85.00",
+      "fssaiLicence": "18282880729022",
+      "netQty": "400 g",
+      "vegMark": "PRESENT",
+      "seal": "INTACT"
+    }
+  },
+  {
+    "file": "label_21.png",
+    "skuId": "sku-oat-cookies-200",
+    "defect": null,
+    "expectedVerdict": "PASS",
+    "expectedFailedCheck": null,
+    "truth": {
+      "batchCode": "OA2511B89",
+      "mfgDate": "2026-11-25",
+      "expDate": "2027-06-23",
+      "mrp": "Rs 20.00",
+      "fssaiLicence": "18058887180334",
+      "netQty": "200 g",
+      "vegMark": "PRESENT",
+      "seal": "INTACT"
+    }
+  },
+  {
+    "file": "label_22.png",
+    "skuId": "sku-millet-bar-40",
+    "defect": null,
+    "expectedVerdict": "PASS",
+    "expectedFailedCheck": null,
+    "truth": {
+      "batchCode": "MI2711A74",
+      "mfgDate": "2026-11-27",
+      "expDate": "2027-08-24",
+      "mrp": "Rs 85.00",
+      "fssaiLicence": "18017598983478",
+      "netQty": "40 g",
+      "vegMark": "PRESENT",
+      "seal": "INTACT"
+    }
+  },
+  {
+    "file": "label_23.png",
+    "skuId": "sku-multigrain-400",
+    "defect": "EXPIRY_MISSING",
+    "expectedVerdict": "FAIL",
+    "expectedFailedCheck": "exp_present",
+    "truth": {
+      "batchCode": "MU1911B74",
+      "mfgDate": "2026-11-19",
+      "expDate": null,
+      "mrp": "Rs 45.00",
+      "fssaiLicence": "18483726167513",
+      "netQty": "400 g",
+      "vegMark": "PRESENT",
+      "seal": "INTACT"
+    }
+  },
+  {
+    "file": "label_24.png",
+    "skuId": "sku-oat-cookies-200",
+    "defect": "EXPIRY_MISSING",
+    "expectedVerdict": "FAIL",
+    "expectedFailedCheck": "exp_present",
+    "truth": {
+      "batchCode": "OA2111A37",
+      "mfgDate": "2026-11-21",
+      "expDate": null,
+      "mrp": "Rs 60.00",
+      "fssaiLicence": "11252427316723",
+      "netQty": "200 g",
+      "vegMark": "PRESENT",
+      "seal": "INTACT"
+    }
+  },
+  {
+    "file": "label_25.png",
+    "skuId": "sku-millet-bar-40",
+    "defect": "EXPIRED",
+    "expectedVerdict": "FAIL",
+    "expectedFailedCheck": "not_expired",
+    "truth": {
+      "batchCode": "MI2511C65",
+      "mfgDate": "2025-10-24",
+      "expDate": "2026-11-23",
+      "mrp": "Rs 85.00",
+      "fssaiLicence": "15635515058770",
+      "netQty": "40 g",
+      "vegMark": "PRESENT",
+      "seal": "INTACT"
+    }
+  },
+  {
+    "file": "label_26.png",
+    "skuId": "sku-multigrain-400",
+    "defect": "SHORT_SHELF_LIFE",
+    "expectedVerdict": "FAIL",
+    "expectedFailedCheck": "shelf_life",
+    "truth": {
+      "batchCode": "MU2111B76",
+      "mfgDate": "2026-11-21",
+      "expDate": "2026-11-29",
+      "mrp": "Rs 60.00",
+      "fssaiLicence": "18113114402426",
+      "netQty": "400 g",
+      "vegMark": "PRESENT",
+      "seal": "INTACT"
+    }
+  },
+  {
+    "file": "label_27.png",
+    "skuId": "sku-oat-cookies-200",
+    "defect": "FSSAI_MALFORMED",
+    "expectedVerdict": "FAIL",
+    "expectedFailedCheck": "fssai_format",
+    "truth": {
+      "batchCode": "OA2311B29",
+      "mfgDate": "2026-11-23",
+      "expDate": "2027-06-21",
+      "mrp": "Rs 85.00",
+      "fssaiLicence": "15140261401",
+      "netQty": "200 g",
+      "vegMark": "PRESENT",
+      "seal": "INTACT"
+    }
+  },
+  {
+    "file": "label_28.png",
+    "skuId": "sku-millet-bar-40",
+    "defect": "NET_QTY_MISMATCH",
+    "expectedVerdict": "FAIL",
+    "expectedFailedCheck": "net_qty_match",
+    "truth": {
+      "batchCode": "MI2411A43",
+      "mfgDate": "2026-11-24",
+      "expDate": "2027-08-21",
+      "mrp": "Rs 20.00",
+      "fssaiLicence": "17058649208312",
+      "netQty": "180 g",
+      "vegMark": "PRESENT",
+      "seal": "INTACT"
+    }
+  },
+  {
+    "file": "label_29.png",
+    "skuId": "sku-multigrain-400",
+    "defect": "SEAL_DAMAGED",
+    "expectedVerdict": "FAIL",
+    "expectedFailedCheck": "seal_intact",
+    "truth": {
+      "batchCode": "MU2311A33",
+      "mfgDate": "2026-11-23",
+      "expDate": "2026-12-29",
+      "mrp": "Rs 45.00",
+      "fssaiLicence": "14483478245040",
+      "netQty": "400 g",
+      "vegMark": "PRESENT",
+      "seal": "DAMAGED"
+    }
+  },
+  {
+    "file": "label_30.png",
+    "skuId": "sku-oat-cookies-200",
+    "defect": "VEG_MARK_ABSENT",
+    "expectedVerdict": "FAIL",
+    "expectedFailedCheck": "veg_mark",
+    "truth": {
+      "batchCode": "OA2711A74",
+      "mfgDate": "2026-11-27",
+      "expDate": "2027-06-25",
+      "mrp": "Rs 45.00",
+      "fssaiLicence": "18737167868433",
+      "netQty": "200 g",
+      "vegMark": "ABSENT",
+      "seal": "INTACT"
+    }
+  }
+]

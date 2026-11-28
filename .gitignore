@@ -1,0 +1,42 @@
+# Secrets and per-developer config (never commit)
+.env
+.env.*
+!.env.example
+google-services.json
+*-firebase-adminsdk-*.json
+service-account*.json
+serviceAccount*.json
+*.keystore
+*.jks
+local.properties
+appcheck-debug-token*
+
+# Node / web
+node_modules/
+web/dist/
+.firebase/
+*.log
+npm-debug.log*
+.vite/
+coverage/
+
+# Android / Gradle
+.gradle/
+**/build/
+.idea/
+*.iml
+.kotlin/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Python
+__pycache__/
+*.pyc
+
+# Eval outputs (copy the summary into docs/RESULTS.md instead)
+eval-out/
+
+# OS
+.DS_Store
+Thumbs.db

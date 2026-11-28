@@ -1,0 +1,89 @@
+{
+  "_note": "OpenAPI-subset schemas as Gemini responseSchema uses. Web on-device responseConstraint uses the same shape as JSON Schema (drop 'nullable', use type [\"string\",\"null\"] if the API requires). Field names are fixed by docs/CONTRACT.md.",
+  "T1": {
+    "type": "object",
+    "properties": {
+      "batchCode":    {"type": "string", "nullable": true},
+      "mfgDate":      {"type": "string", "nullable": true},
+      "expDate":      {"type": "string", "nullable": true},
+      "mrp":          {"type": "string", "nullable": true},
+      "fssaiLicence": {"type": "string", "nullable": true},
+      "netQty":       {"type": "string", "nullable": true},
+      "vegMark":      {"type": "string", "enum": ["PRESENT", "ABSENT", "UNCLEAR"]},
+      "seal":         {"type": "string", "enum": ["INTACT", "DAMAGED", "UNCLEAR"]},
+      "legibility":   {"type": "string", "enum": ["GOOD", "POOR"]},
+      "confidence":   {"type": "number"}
+    },
+    "required": ["vegMark", "seal", "legibility", "confidence"]
+  },
+  "T2": {
+    "type": "string",
+    "enum": ["SEAL_LEAK", "LABEL_MISPRINT", "EXPIRY_MISSING", "UNDERFILL", "FOREIGN_MATTER", "PACK_DAMAGE", "OTHER"]
+  },
+  "T3": {
+    "type": "object",
+    "properties": {
+      "batchCode":    {"type": "string", "nullable": true},
+      "mfgDate":      {"type": "string", "nullable": true},
+      "expDate":      {"type": "string", "nullable": true},
+      "mrp":          {"type": "string", "nullable": true},
+      "fssaiLicence": {"type": "string", "nullable": true},
+      "netQty":       {"type": "string", "nullable": true},
+      "vegMark":      {"type": "string", "enum": ["PRESENT", "ABSENT", "UNCLEAR"]},
+      "seal":         {"type": "string", "enum": ["INTACT", "DAMAGED", "UNCLEAR"]},
+      "legibility":   {"type": "string", "enum": ["GOOD", "POOR"]},
+      "confidence":   {"type": "number"},
+      "agreesWithDevice": {"type": "boolean"},
+      "disagreements": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "field":       {"type": "string"},
+            "deviceValue": {"type": "string", "nullable": true},
+            "yourValue":   {"type": "string", "nullable": true}
+          },
+          "required": ["field"]
+        }
+      },
+      "recommendation": {"type": "string", "enum": ["HOLD_PACK", "REINSPECT", "ACCEPT"]},
+      "reason":         {"type": "string"}
+    },
+    "required": ["vegMark", "seal", "legibility", "confidence", "agreesWithDevice", "disagreements", "recommendation", "reason"]
+  },
+  "T4": {
+    "type": "object",
+    "properties": {
+      "problemStatement": {"type": "string"},
+      "suspectedRootCauses": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "cause": {"type": "string"},
+            "evidenceInspectionIds": {"type": "array", "items": {"type": "string"}},
+            "likelihood": {"type": "string", "enum": ["HIGH", "MEDIUM", "LOW"]}
+          },
+          "required": ["cause", "evidenceInspectionIds", "likelihood"]
+        }
+      },
+      "containment": {"type": "array", "items": {"type": "string"}},
+      "correctiveActions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "action":    {"type": "string"},
+            "owner":     {"type": "string"},
+            "dueInDays": {"type": "integer"}
+          },
+          "required": ["action", "owner", "dueInDays"]
+        }
+      },
+      "preventiveActions": {"type": "array", "items": {"type": "string"}},
+      "holdBatch": {"type": "boolean"},
+      "rationale": {"type": "string"}
+    },
+    "required": ["problemStatement", "suspectedRootCauses", "containment", "correctiveActions", "preventiveActions", "holdBatch", "rationale"]
+  }
+}

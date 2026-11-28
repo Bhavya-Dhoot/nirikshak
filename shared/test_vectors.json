@@ -1,0 +1,114 @@
+{
+  "_note": "Shared by Android (JUnit) and web (vitest). Validator cases: extracted = {...validator.baseExtracted, ...case.override}; sku = skus[case.sku or 'oat']; today = validator.today. failedChecks = ids of checks with pass=false, in check order. See docs/CONTRACT.md.",
+  "cfg": {
+    "ondevice_conf_threshold": 0.75,
+    "critical_always_cloud": true,
+    "max_ondevice_tokens_android": 3000,
+    "max_ondevice_tokens_web": 6000,
+    "capa_trigger_fail_count": 3
+  },
+  "skus": {
+    "oat":   {"id": "sku-oat-cookies-200", "name": "Sunrise Oat Cookies 200 g", "netQty": "200 g", "minShelfLifeDays": 90, "requiredFields": ["batchCode","mfgDate","expDate","mrp","fssaiLicence","netQty","vegMark"]},
+    "bread": {"id": "sku-multigrain-400", "name": "Sunrise Multigrain Bread 400 g", "netQty": "400 g", "minShelfLifeDays": 3, "requiredFields": ["batchCode","mfgDate","expDate","mrp","fssaiLicence","netQty","vegMark"]}
+  },
+  "validator": {
+    "today": "2026-11-28",
+    "baseExtracted": {
+      "batchCode": "OA2511B63", "mfgDate": "2026-11-25", "expDate": "2027-06-23", "mrp": "Rs 45.00",
+      "fssaiLicence": "18194821993518", "netQty": "200 g", "vegMark": "PRESENT", "seal": "INTACT",
+      "legibility": "GOOD", "confidence": 0.92
+    },
+    "cases": [
+      {"name": "clean pack", "override": {}, "expect": {"verdict": "PASS", "severity": "NONE", "failedChecks": []}},
+      {"name": "missing expiry", "override": {"expDate": null}, "expect": {"verdict": "FAIL", "severity": "CRITICAL", "failedChecks": ["exp_present"]}},
+      {"name": "expired yesterday", "override": {"mfgDate": "2025-10-01", "expDate": "2026-11-27"}, "expect": {"verdict": "FAIL", "severity": "CRITICAL", "failedChecks": ["not_expired", "shelf_life"]}},
+      {"name": "exp before mfg", "override": {"mfgDate": "2027-08-01", "expDate": "2027-06-23"}, "expect": {"verdict": "FAIL", "severity": "CRITICAL", "failedChecks": ["exp_after_mfg"]}},
+      {"name": "short shelf life", "override": {"expDate": "2027-01-15"}, "expect": {"verdict": "FAIL", "severity": "MAJOR", "failedChecks": ["shelf_life"]}},
+      {"name": "fssai 13 digits", "override": {"fssaiLicence": "1819482199351"}, "expect": {"verdict": "FAIL", "severity": "MAJOR", "failedChecks": ["fssai_format"]}},
+      {"name": "fssai null", "override": {"fssaiLicence": null}, "expect": {"verdict": "FAIL", "severity": "CRITICAL", "failedChecks": ["fssai_format"]}},
+      {"name": "fssai with spaces", "override": {"fssaiLicence": "1819 4821 9935 18"}, "expect": {"verdict": "PASS", "severity": "NONE", "failedChecks": []}},
+      {"name": "net qty 200g vs 200 g", "override": {"netQty": "200g"}, "expect": {"verdict": "PASS", "severity": "NONE", "failedChecks": []}},
+      {"name": "net qty 200 gm", "override": {"netQty": "200 GM"}, "expect": {"verdict": "PASS", "severity": "NONE", "failedChecks": []}},
+      {"name": "net qty mismatch", "override": {"netQty": "180 g"}, "expect": {"verdict": "FAIL", "severity": "MAJOR", "failedChecks": ["net_qty_match"]}},
+      {"name": "net qty null", "override": {"netQty": null}, "expect": {"verdict": "FAIL", "severity": "MAJOR", "failedChecks": ["net_qty_match"]}},
+      {"name": "seal damaged", "override": {"seal": "DAMAGED"}, "expect": {"verdict": "FAIL", "severity": "CRITICAL", "failedChecks": ["seal_intact"]}},
+      {"name": "seal unclear", "override": {"seal": "UNCLEAR"}, "expect": {"verdict": "NEEDS_REVIEW", "severity": "NONE", "failedChecks": ["seal_intact"]}},
+      {"name": "veg absent", "override": {"vegMark": "ABSENT"}, "expect": {"verdict": "FAIL", "severity": "MAJOR", "failedChecks": ["veg_mark"]}},
+      {"name": "veg unclear", "override": {"vegMark": "UNCLEAR"}, "expect": {"verdict": "NEEDS_REVIEW", "severity": "NONE", "failedChecks": ["veg_mark"]}},
+      {"name": "poor legibility all read", "override": {"legibility": "POOR"}, "expect": {"verdict": "PASS", "severity": "MINOR", "failedChecks": ["legible"]}},
+      {"name": "poor legibility batch null", "override": {"legibility": "POOR", "batchCode": null}, "expect": {"verdict": "NEEDS_REVIEW", "severity": "MINOR", "failedChecks": ["batch_present", "legible"]}},
+      {"name": "poor legibility seal damaged", "override": {"legibility": "POOR", "seal": "DAMAGED"}, "expect": {"verdict": "FAIL", "severity": "CRITICAL", "failedChecks": ["seal_intact", "legible"]}},
+      {"name": "month-only dates", "override": {"mfgDate": "2026-11", "expDate": "2027-05"}, "expect": {"verdict": "PASS", "severity": "NONE", "failedChecks": []}},
+      {"name": "month-only expiry this month", "override": {"mfgDate": "2026-09", "expDate": "2026-11"}, "expect": {"verdict": "FAIL", "severity": "MAJOR", "failedChecks": ["shelf_life"]}},
+      {"name": "dd/mm/yyyy dates", "override": {"mfgDate": "25/11/2026", "expDate": "23/06/2027"}, "expect": {"verdict": "PASS", "severity": "NONE", "failedChecks": []}},
+      {"name": "mfg unparseable", "override": {"mfgDate": "abc"}, "expect": {"verdict": "FAIL", "severity": "MAJOR", "failedChecks": ["mfg_present"]}},
+      {"name": "mrp null", "override": {"mrp": null}, "expect": {"verdict": "FAIL", "severity": "MAJOR", "failedChecks": ["mrp_present"]}},
+      {"name": "bread short shelf life ok", "sku": "bread", "override": {"netQty": "400 g", "mfgDate": "2026-11-26", "expDate": "2026-12-02"}, "expect": {"verdict": "PASS", "severity": "NONE", "failedChecks": []}},
+      {"name": "bread expires today", "sku": "bread", "override": {"netQty": "400 g", "mfgDate": "2026-11-26", "expDate": "2026-11-28"}, "expect": {"verdict": "FAIL", "severity": "MAJOR", "failedChecks": ["shelf_life"]}}
+    ]
+  },
+  "decide": [
+    {"name": "T1 online 600", "in": {"task": "T1", "platform": "android", "online": true, "tokensEst": 600}, "expect": {"mode": "PREFER_ON_DEVICE", "reason": "DEFAULT_LOCAL"}},
+    {"name": "T1 offline 600", "in": {"task": "T1", "platform": "android", "online": false, "tokensEst": 600}, "expect": {"mode": "PREFER_ON_DEVICE", "reason": "DEFAULT_LOCAL"}},
+    {"name": "T1 android at budget", "in": {"task": "T1", "platform": "android", "online": true, "tokensEst": 3000}, "expect": {"mode": "PREFER_ON_DEVICE", "reason": "DEFAULT_LOCAL"}},
+    {"name": "T1 android over budget", "in": {"task": "T1", "platform": "android", "online": true, "tokensEst": 3500}, "expect": {"mode": "ONLY_IN_CLOUD", "reason": "SIZE"}},
+    {"name": "T1 android over budget offline", "in": {"task": "T1", "platform": "android", "online": false, "tokensEst": 3500}, "expect": {"mode": "QUEUE", "reason": "OFFLINE_QUEUED"}},
+    {"name": "T1 forced cloud", "in": {"task": "T1", "platform": "android", "online": true, "tokensEst": 600, "forceCloud": true}, "expect": {"mode": "ONLY_IN_CLOUD", "reason": "FORCED_CLOUD"}},
+    {"name": "T2 needs tools", "in": {"task": "T2", "platform": "android", "online": true, "tokensEst": 50, "needsCapability": true}, "expect": {"mode": "ONLY_IN_CLOUD", "reason": "CAPABILITY"}},
+    {"name": "T2 small", "in": {"task": "T2", "platform": "web", "online": true, "tokensEst": 50}, "expect": {"mode": "PREFER_ON_DEVICE", "reason": "DEFAULT_LOCAL"}},
+    {"name": "T3 offline", "in": {"task": "T3", "platform": "android", "online": false, "tokensEst": 900}, "expect": {"mode": "QUEUE", "reason": "OFFLINE_QUEUED"}},
+    {"name": "T3 online", "in": {"task": "T3", "platform": "android", "online": true, "tokensEst": 900}, "expect": {"mode": "ONLY_IN_CLOUD", "reason": "POLICY"}},
+    {"name": "T4 online", "in": {"task": "T4", "platform": "web", "online": true, "tokensEst": 2000}, "expect": {"mode": "ONLY_IN_CLOUD", "reason": "POLICY"}},
+    {"name": "T4 offline", "in": {"task": "T4", "platform": "android", "online": false, "tokensEst": 2000}, "expect": {"mode": "QUEUE", "reason": "OFFLINE_QUEUED"}},
+    {"name": "T5 web 5000", "in": {"task": "T5", "platform": "web", "online": true, "tokensEst": 5000}, "expect": {"mode": "PREFER_ON_DEVICE", "reason": "DEFAULT_LOCAL"}},
+    {"name": "T5 web 7000", "in": {"task": "T5", "platform": "web", "online": true, "tokensEst": 7000}, "expect": {"mode": "ONLY_IN_CLOUD", "reason": "SIZE"}},
+    {"name": "T6 web online", "in": {"task": "T6", "platform": "web", "online": true, "tokensEst": 200}, "expect": {"mode": "ONLY_IN_CLOUD", "reason": "POLICY"}},
+    {"name": "T6 android offline", "in": {"task": "T6", "platform": "android", "online": false, "tokensEst": 200}, "expect": {"mode": "QUEUE", "reason": "OFFLINE_QUEUED"}}
+  ],
+  "afterT1": [
+    {"name": "low confidence on-device", "in": {"inferenceSource": "ON_DEVICE", "confidence": 0.6, "severity": "MAJOR"}, "expect": {"secondOpinion": true, "reason": "LOW_CONFIDENCE"}},
+    {"name": "critical on-device", "in": {"inferenceSource": "ON_DEVICE", "confidence": 0.9, "severity": "CRITICAL"}, "expect": {"secondOpinion": true, "reason": "CRITICAL"}},
+    {"name": "low confidence wins over critical", "in": {"inferenceSource": "ON_DEVICE", "confidence": 0.6, "severity": "CRITICAL"}, "expect": {"secondOpinion": true, "reason": "LOW_CONFIDENCE"}},
+    {"name": "already cloud", "in": {"inferenceSource": "IN_CLOUD", "confidence": 0.5, "severity": "CRITICAL"}, "expect": {"secondOpinion": false, "reason": null}},
+    {"name": "critical but flag off", "in": {"inferenceSource": "ON_DEVICE", "confidence": 0.9, "severity": "CRITICAL"}, "cfg": {"critical_always_cloud": false}, "expect": {"secondOpinion": false, "reason": null}},
+    {"name": "confident pass", "in": {"inferenceSource": "ON_DEVICE", "confidence": 0.9, "severity": "NONE"}, "expect": {"secondOpinion": false, "reason": null}},
+    {"name": "confidence equal threshold", "in": {"inferenceSource": "ON_DEVICE", "confidence": 0.75, "severity": "NONE"}, "expect": {"secondOpinion": false, "reason": null}},
+    {"name": "raised threshold from remote config", "in": {"inferenceSource": "ON_DEVICE", "confidence": 0.9, "severity": "NONE"}, "cfg": {"ondevice_conf_threshold": 0.95}, "expect": {"secondOpinion": true, "reason": "LOW_CONFIDENCE"}}
+  ],
+  "onSchemaFailure": [
+    {"name": "first failure", "in": {"attempt": 1, "online": true, "alreadyCloud": false}, "expect": {"action": "RETRY_SHORT", "reason": "SCHEMA_RETRY"}},
+    {"name": "second failure online", "in": {"attempt": 2, "online": true, "alreadyCloud": false}, "expect": {"action": "CLOUD", "reason": "SCHEMA_ESCALATE"}},
+    {"name": "second failure offline", "in": {"attempt": 2, "online": false, "alreadyCloud": false}, "expect": {"action": "NEEDS_REVIEW_QUEUE", "reason": "SCHEMA_ESCALATE"}},
+    {"name": "second failure already cloud", "in": {"attempt": 2, "online": true, "alreadyCloud": true}, "expect": {"action": "NEEDS_REVIEW", "reason": "SCHEMA_ESCALATE"}}
+  ],
+  "shouldQueueCapa": [
+    {"in": {"failCount": 3, "threshold": 3, "capaJobExists": false}, "expect": true},
+    {"in": {"failCount": 2, "threshold": 3, "capaJobExists": false}, "expect": false},
+    {"in": {"failCount": 4, "threshold": 3, "capaJobExists": true}, "expect": false},
+    {"in": {"failCount": 5, "threshold": 3, "capaJobExists": false}, "expect": true}
+  ],
+  "tokenEstimate": [
+    {"in": {"text": "", "images": 0}, "expect": 0},
+    {"in": {"text": "abcd", "images": 0}, "expect": 1},
+    {"in": {"text": "abcde", "images": 0}, "expect": 2},
+    {"in": {"text": "abcd", "images": 1}, "expect": 301}
+  ],
+  "parse": [
+    {"name": "valid json", "raw": "{\"batchCode\":\"OA1\",\"mfgDate\":\"2026-11-25\",\"expDate\":\"2027-06-23\",\"mrp\":\"Rs 45.00\",\"fssaiLicence\":\"18194821993518\",\"netQty\":\"200 g\",\"vegMark\":\"PRESENT\",\"seal\":\"INTACT\",\"legibility\":\"GOOD\",\"confidence\":0.9}",
+     "expect": {"ok": true, "extracted": {"batchCode": "OA1", "mfgDate": "2026-11-25", "expDate": "2027-06-23", "mrp": "Rs 45.00", "fssaiLicence": "18194821993518", "netQty": "200 g", "vegMark": "PRESENT", "seal": "INTACT", "legibility": "GOOD", "confidence": 0.9}}},
+    {"name": "code fences", "raw": "```json\n{\"vegMark\":\"PRESENT\",\"seal\":\"INTACT\",\"legibility\":\"GOOD\",\"confidence\":0.8,\"batchCode\":\"X9\"}\n```",
+     "expect": {"ok": true, "extracted": {"batchCode": "X9", "mfgDate": null, "expDate": null, "mrp": null, "fssaiLicence": null, "netQty": null, "vegMark": "PRESENT", "seal": "INTACT", "legibility": "GOOD", "confidence": 0.8}}},
+    {"name": "leading prose", "raw": "Here is the result: {\"vegMark\":\"present\",\"seal\":\"intact\",\"legibility\":\"good\",\"confidence\":1.4,\"mrp\":45}",
+     "expect": {"ok": true, "extracted": {"batchCode": null, "mfgDate": null, "expDate": null, "mrp": "45", "fssaiLicence": null, "netQty": null, "vegMark": "PRESENT", "seal": "INTACT", "legibility": "GOOD", "confidence": 1.0}}},
+    {"name": "unknown enum and null-ish strings", "raw": "{\"vegMark\":\"MAYBE\",\"seal\":\"BROKEN\",\"legibility\":\"OK\",\"confidence\":0.5,\"batchCode\":\"N/A\",\"expDate\":\"\",\"mrp\":\"null\"}",
+     "expect": {"ok": true, "extracted": {"batchCode": null, "mfgDate": null, "expDate": null, "mrp": null, "fssaiLicence": null, "netQty": null, "vegMark": "UNCLEAR", "seal": "UNCLEAR", "legibility": "POOR", "confidence": 0.5}}},
+    {"name": "missing confidence", "raw": "{\"vegMark\":\"PRESENT\",\"seal\":\"INTACT\",\"legibility\":\"GOOD\"}", "expect": {"ok": false}},
+    {"name": "not json", "raw": "Sorry, I cannot read this image.", "expect": {"ok": false}}
+  ],
+  "parseT2": [
+    {"raw": "\"SEAL_LEAK\"", "expect": "SEAL_LEAK"},
+    {"raw": "underfill", "expect": "UNDERFILL"},
+    {"raw": "The class is FOREIGN_MATTER.", "expect": "FOREIGN_MATTER"},
+    {"raw": "no idea", "expect": "OTHER"}
+  ]
+}
