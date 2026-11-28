@@ -13,9 +13,9 @@
     "v1": "You are a QA lead writing an 8D-lite report for a food packaging batch.\nUse only the evidence given. Cite inspection ids for every cause. Be specific and practical for a small plant.\nBatch: {batch_json}\nInspections: {inspections_json}"
   },
   "T5": {
-    "v1": "Summarise this shift's QC results for a supervisor in at most 120 words:\ntotals, top defect classes, lines needing attention, one recommended action.\nData: {shift_stats_json}"
+    "v1": "Summarise this shift's QC results for a supervisor in at most 120 words:\ntotals, top defect classes, lines needing attention, one recommended action.\nPlain text only: no markdown, no bullets, no asterisks.\nData: {shift_stats_json}"
   },
   "T6": {
-    "v1": "Explain to a line inspector, in simple Hindi (Devanagari), why this pack failed and what to do next.\nMax 60 words, 3 numbered steps. Failed checks: {failed_checks_json}. SKU: {sku_name}."
+    "v1": "Explain to a line inspector, in simple Hindi (Devanagari), why this pack failed and what to do next.\nMax 60 words, 3 numbered steps. Plain text only, no markdown. Failed checks: {failed_checks_json}. SKU: {sku_name}."
   }
 }
