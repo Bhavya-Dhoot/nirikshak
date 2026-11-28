@@ -45,3 +45,6 @@ Thumbs.db
 .claude/
 *.tsbuildinfo
 seed/.check_state.mjs
+
+# Video build outputs (large); the final MP4 goes to YouTube
+brag-output/
