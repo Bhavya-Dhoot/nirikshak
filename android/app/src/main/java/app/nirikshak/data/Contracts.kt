@@ -33,20 +33,6 @@ sealed interface PhoneStep {
 /** Sign-in failure with a short, human message (see AuthErrors). */
 class AuthException(message: String, cause: Throwable? = null) : Exception(message, cause)
 
-data class AuthUser(
-    val uid: String, val isAnonymous: Boolean, val displayName: String?, val email: String?,
-    val phoneNumber: String?, val providers: List<String>,
-)
-
-sealed interface PhoneStep {
-    data class CodeSent(val verificationId: String) : PhoneStep
-    /** Instant verification / auto-retrieval: already signed in. */
-    data object Verified : PhoneStep
-}
-
-/** Sign-in failure with a short, human message (see AuthErrors). */
-class AuthException(message: String, cause: Throwable? = null) : Exception(message, cause)
-
 data class Session(val uid: String, val orgId: String, val role: String)
 
 enum class ModelState { CHECKING, UNAVAILABLE, DOWNLOADABLE, DOWNLOADING, AVAILABLE }
@@ -118,17 +104,6 @@ data class EvalRow(
 class OfflineException(message: String = "Needs network. Inspections continue on this device.") : Exception(message)
 
 interface AppGraph {
-    // Authentication (any provider). join() needs a signed-in user.
-    val authUser: StateFlow<AuthUser?>
-    suspend fun signInAnonymously()
-    suspend fun signInWithEmail(email: String, password: String)
-    suspend fun createAccountWithEmail(email: String, password: String)
-    suspend fun sendPasswordReset(email: String)
-    suspend fun signInWithGoogleIdToken(idToken: String)
-    suspend fun startPhoneSignIn(phoneE164: String, activity: android.app.Activity): PhoneStep
-    suspend fun confirmPhoneCode(verificationId: String, code: String)
-    suspend fun signOut()
-
     // Authentication (any provider). join() needs a signed-in user.
     val authUser: StateFlow<AuthUser?>
     suspend fun signInAnonymously()

@@ -13,6 +13,11 @@
 
     <!-- Primary actions: English / Hindi -->
     <string name="action_join">Join demo plant / जुड़ें</string>
+    <string name="signin_title">Sign in to continue / जारी रखने के लिए साइन इन करें</string>
+    <string name="signin_google">Continue with Google / Google से जारी रखें</string>
+    <string name="signin_email">Email / ईमेल</string>
+    <string name="signin_phone">Phone / फ़ोन</string>
+    <string name="signin_demo">Try the demo (no account) / डेमो देखें</string>
     <string name="action_next_pack">Next pack / अगला पैक</string>
     <string name="action_add_note">Add note / नोट जोड़ें</string>
     <string name="action_explain_hindi">Explain in Hindi / हिंदी में समझाएँ</string>
