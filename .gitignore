@@ -40,3 +40,6 @@ eval-out/
 # OS
 .DS_Store
 Thumbs.db
+
+# Agent worktrees
+.claude/

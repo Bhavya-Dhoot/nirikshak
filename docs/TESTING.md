@@ -1,5 +1,15 @@
 # Testing
 
+## How to run
+Both platforms load the same vectors from `shared/test_vectors.json`.
+
+| Platform | Command | Notes |
+|---|---|---|
+| Web | `cd web && npm install && npm test` | vitest; `npm run typecheck` for types |
+| Android | `cd android && ./gradlew test` | JUnit; the vectors path is passed as the `nirikshak.vectors` system property by `android/app/build.gradle.kts`. On Windows use `gradlew.bat test` |
+
+Unit tests need no Firebase project, device or network. The device tests below do.
+
 ## Unit tests (both platforms, table-driven)
 **Validator**
 | Case | Input | Expected |
@@ -36,13 +46,16 @@
 **Schema parsing:** valid JSON, JSON wrapped in code fences, missing optional fields, unknown enum value.
 
 ## Device tests [HUMAN]
-1. Model screen shows status and base model name. Record it in `RESULTS.md`.
-2. Evaluation: scan all 30 seed labels (printed or on a second screen). Then run the same set forced to cloud (debug toggle). Fill the table below.
-3. Airplane mode: 10 inspections, including 3 failures on one batch. Reconnect. Expect: all 10 in Firestore, second opinions returned, one CAPA created, visible on web.
-4. Kill and reopen the app while offline with jobs queued: queue survives.
-5. Change `ondevice_conf_threshold` in Remote Config to 0.95, refresh: borderline scans now queue second opinions.
-6. Web on a machine with Chrome's local model: digest shows On-device. On a machine without: Cloud (no local model).
-7. App Check: a request from an unregistered build is rejected.
+Preconditions: the Firebase project is deployed and seeded (README "Run locally"), the debug build has its App Check debug token registered, and the 30 images in `seed/labels/` are open on a second screen (ground truth in `seed/label_manifest.json`). The Eval screen in the app and the Eval page in the web console produce the numbers for `docs/RESULTS.md`; copy them, do not retype from memory.
+
+1. **Model screen.** Open the Model screen. Record the status, the base model name it reports, device model and OS version in `RESULTS.md`. On a phone without AICore (for example the Redmi Note 10 on a custom Android 15 ROM) expect `unavailable` and the chip "Cloud (no local model)"; on-device cannot be verified there, so do not report an on-device row from it.
+2. **Evaluation (Android).** Join with `DEMO-PLANT`, open the Eval screen, and run all 30 labels with the default routing (on-device where available). Then run the same 30 with the "force cloud" toggle on. Copy field accuracy, verdict accuracy and median / P90 latency per path into the table below and `RESULTS.md`.
+3. **Evaluation (web).** Join with `DEMO-SUPERVISOR`, open the console's Eval page, and run the 30 labels on Chrome with the local model downloaded (use the model button, which needs a click), then with it unavailable or forced to cloud. Record which chip each run showed.
+4. **Airplane mode.** Turn on airplane mode and do 10 inspections, including 3 failures on one batch. Reconnect. Expect: all 10 in Firestore, second opinions returned, one CAPA created, visible on web within seconds.
+5. **Queue survives a restart.** Kill and reopen the app while offline with jobs queued; the queue is intact. With no local model and offline, the inspection is saved as NEEDS REVIEW and a deferred cloud read is queued.
+6. **Remote Config.** Change `ondevice_conf_threshold` in Remote Config to 0.95, publish, then refresh in the app. Borderline scans now queue second opinions.
+7. **Web on-device.** On a machine with Chrome's local model, the shift digest shows On-device. On a machine without, it shows Cloud (no local model).
+8. **App Check.** A request from an unregistered build, or with no token, is rejected.
 
 ## RESULTS.md template
 | Path | Model | Labels | Field accuracy | Verdict accuracy | Median latency | P90 latency |
