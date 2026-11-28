@@ -1,5 +1,5 @@
 import { initializeApp, type FirebaseApp } from "firebase/app";
-import { initializeAppCheck, ReCaptchaV3Provider } from "firebase/app-check";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "firebase/app-check";
 import { getAuth, type Auth } from "firebase/auth";
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, type Firestore } from "firebase/firestore";
 import { getRemoteConfig, type RemoteConfig } from "firebase/remote-config";
@@ -38,7 +38,7 @@ export function getServices(): Services {
   if (siteKey || env.DEV) {
     initializeAppCheck(app, {
       // The debug provider ignores the key in dev, so a placeholder is fine there.
-      provider: new ReCaptchaV3Provider(siteKey || "dev-debug-no-site-key"),
+      provider: new ReCaptchaEnterpriseProvider(siteKey || "dev-debug-no-site-key"),
       isTokenAutoRefreshEnabled: true,
     });
   } else {
