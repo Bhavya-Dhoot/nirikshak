@@ -110,4 +110,10 @@ dependencies {
     implementation(libs.androidx.lifecycle.process)
     implementation(libs.kotlinx.coroutines.play.services)
     // --- end data layer ---
+
+    // --- auth sign-in: Google Sign-In via Credential Manager ---
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services.auth)
+    implementation(libs.googleid)
+    // --- end auth sign-in ---
 }

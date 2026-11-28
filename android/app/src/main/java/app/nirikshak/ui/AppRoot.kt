@@ -46,6 +46,7 @@ import app.nirikshak.ui.screens.LIVE_ID
 import app.nirikshak.ui.screens.ModelScreen
 import app.nirikshak.ui.screens.ResultScreen
 import app.nirikshak.ui.screens.SetupScreen
+import app.nirikshak.ui.screens.SignInScreen
 import app.nirikshak.ui.theme.NirikshakTheme
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
@@ -86,10 +87,12 @@ fun AppRoot(graph: AppGraph) {
         }
     }
     NirikshakTheme(dark = dark) {
+        val authUser by graph.authUser.collectAsStateWithLifecycle()
         val session by graph.session.collectAsStateWithLifecycle()
         val loading by graph.sessionLoading.collectAsStateWithLifecycle()
         when {
             loading -> Scaffold { p -> LoadingView("Starting", Modifier.padding(p)) }
+            authUser == null -> Scaffold { p -> androidx.compose.foundation.layout.Box(Modifier.padding(p)) { SignInScreen(graph) } }
             session == null -> Scaffold { p -> androidx.compose.foundation.layout.Box(Modifier.padding(p)) { JoinScreen(graph) } }
             else -> MainScaffold(graph, appVm, factory, dark)
         }

@@ -102,7 +102,6 @@ class FirebaseAppGraph(private val app: Application) : AppGraph {
 
     init {
         auth.restore()
-        scope.launch { auth.ensureSignedIn() }
         scope.launch { remote.refresh() }
         scope.launch { lifecycle.check() }
         // A different on-device model category means a different model: report its status again.
@@ -110,7 +109,6 @@ class FirebaseAppGraph(private val app: Application) : AppGraph {
         scope.launch {
             connectivity.regained.collect { ms ->
                 auth.session.value?.let { if (ms >= MIN_OFFLINE_MS) repo.logOfflinePeriod(it, ms) }
-                auth.ensureSignedIn()
                 queue.requestDrain()
             }
         }
@@ -123,6 +121,17 @@ class FirebaseAppGraph(private val app: Application) : AppGraph {
     }
 
     // ---------------------------------------------------------------- session / config / model
+
+    override val authUser: StateFlow<AuthUser?> = auth.authUser
+    override suspend fun signInAnonymously() = auth.signInAnonymously()
+    override suspend fun signInWithEmail(email: String, password: String) = auth.signInWithEmail(email, password)
+    override suspend fun createAccountWithEmail(email: String, password: String) = auth.createAccountWithEmail(email, password)
+    override suspend fun sendPasswordReset(email: String) = auth.sendPasswordReset(email)
+    override suspend fun signInWithGoogleIdToken(idToken: String) = auth.signInWithGoogleIdToken(idToken)
+    override suspend fun startPhoneSignIn(phoneE164: String, activity: android.app.Activity): PhoneStep =
+        auth.startPhoneSignIn(phoneE164, activity)
+    override suspend fun confirmPhoneCode(verificationId: String, code: String) = auth.confirmPhoneCode(verificationId, code)
+    override suspend fun signOut() = auth.signOut()
 
     override suspend fun join(inviteCode: String): Session = auth.join(inviteCode)
     override suspend fun refreshConfig() = remote.refresh()

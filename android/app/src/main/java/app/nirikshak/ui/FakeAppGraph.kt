@@ -5,6 +5,9 @@ import android.graphics.Bitmap
 import app.nirikshak.ai.RoutingConfig
 import app.nirikshak.ai.RoutingPolicy
 import app.nirikshak.data.AppGraph
+import app.nirikshak.data.AuthException
+import app.nirikshak.data.AuthUser
+import app.nirikshak.data.PhoneStep
 import app.nirikshak.data.Batch
 import app.nirikshak.data.Disagreement
 import app.nirikshak.data.EvalRow
@@ -62,8 +65,44 @@ class FakeAppGraph(context: Context) : AppGraph {
     private val _sessionLoading = MutableStateFlow(true)
     override val sessionLoading: StateFlow<Boolean> = _sessionLoading.asStateFlow()
 
+    // Authentication (synthetic): remembers the signed-in identity across restarts
+    private val _authUser = MutableStateFlow<AuthUser?>(null)
+    override val authUser: StateFlow<AuthUser?> = _authUser.asStateFlow()
+
+    private suspend fun needNet() { delay(600); if (!_online.value) throw AuthException("No network. Sign-in needs a connection.") }
+    private fun setUser(u: AuthUser) { prefs.edit().putString("auth", listOf(u.uid, u.isAnonymous, u.displayName ?: "", u.email ?: "", u.phoneNumber ?: "", u.providers.joinToString(",")).joinToString("|")).apply(); _authUser.value = u }
+
+    override suspend fun signInAnonymously() { needNet(); setUser(AuthUser("fake-uid", true, null, null, null, emptyList())) }
+    override suspend fun signInWithEmail(email: String, password: String) {
+        needNet()
+        if (password != "password1") throw AuthException("Wrong email or password.")
+        setUser(AuthUser("fake-uid", false, null, email.trim(), null, listOf("password")))
+    }
+    override suspend fun createAccountWithEmail(email: String, password: String) {
+        needNet()
+        if (email.trim().startsWith("taken@")) throw AuthException("That email already has an account. Sign in instead.")
+        setUser(AuthUser("fake-uid", false, null, email.trim(), null, listOf("password")))
+    }
+    override suspend fun sendPasswordReset(email: String) { needNet() }
+    override suspend fun signInWithGoogleIdToken(idToken: String) {
+        needNet(); setUser(AuthUser("fake-uid", false, "Demo Inspector", "inspector@example.com", null, listOf("google.com")))
+    }
+    override suspend fun startPhoneSignIn(phoneE164: String, activity: android.app.Activity): PhoneStep {
+        needNet(); return PhoneStep.CodeSent("fake-verification")
+    }
+    override suspend fun confirmPhoneCode(verificationId: String, code: String) {
+        needNet()
+        if (code != "123456") throw AuthException("That code is not correct.")
+        setUser(AuthUser("fake-uid", false, null, null, "+919999900001", listOf("phone")))
+    }
+    override suspend fun signOut() {
+        prefs.edit().remove("auth").remove("joined").apply()
+        _authUser.value = null; _session.value = null
+    }
+
     override suspend fun join(inviteCode: String): Session {
         delay(900)
+        if (_authUser.value == null) throw IllegalStateException("Sign in first.")
         if (!_online.value) throw OfflineException("Joining needs a network connection once.")
         if (inviteCode.trim().uppercase() != "DEMO-PLANT") throw IllegalArgumentException("Invite code not recognised.")
         val s = Session("fake-uid", "demo-plant", "inspector")
@@ -377,7 +416,10 @@ class FakeAppGraph(context: Context) : AppGraph {
         }
         scope.launch {
             delay(500)
-            if (prefs.getBoolean("joined", false)) _session.value = Session("fake-uid", "demo-plant", "inspector")
+            prefs.getString("auth", null)?.split("|")?.takeIf { it.size == 6 }?.let {
+                _authUser.value = AuthUser(it[0], it[1].toBoolean(), it[2].ifEmpty { null }, it[3].ifEmpty { null }, it[4].ifEmpty { null }, it[5].split(",").filter(String::isNotEmpty))
+            }
+            if (_authUser.value != null && prefs.getBoolean("joined", false)) _session.value = Session("fake-uid", "demo-plant", "inspector")
             prefs.getString("sel", null)?.split("|")?.takeIf { it.size == 4 }?.let {
                 _selection.value = InspectContext(it[0], it[1], it[2], it[3])
             }

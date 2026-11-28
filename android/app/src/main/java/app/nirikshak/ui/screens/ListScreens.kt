@@ -231,6 +231,29 @@ fun AboutScreen(graph: AppGraph, dark: Boolean, onDark: (Boolean) -> Unit, onEva
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
+        val user by graph.authUser.collectAsStateWithLifecycle()
+        SectionCard("Account") {
+            val u = user
+            Text(
+                when {
+                    u == null -> "Not signed in"
+                    u.isAnonymous -> "Demo account (anonymous)"
+                    else -> listOfNotNull(u.displayName, u.email, u.phoneNumber).joinToString("\n").ifEmpty { "Signed in" }
+                },
+                style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
+            )
+            if (u != null && u.providers.isNotEmpty()) {
+                Text(
+                    "Via " + u.providers.joinToString { when (it) { "google.com" -> "Google"; "password" -> "email"; "phone" -> "phone"; else -> it } },
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(
+                onClick = { scope.launch { runCatching { graph.signOut() } } },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            ) { Text("Sign out / साइन आउट") }
+        }
         SectionCard("Privacy") {
             Text(
                 "Photos stay on this device by default. Cloud calls send extracted text only, unless your plant policy turns on " +

@@ -14,7 +14,7 @@ Measured numbers only. A blank cell means the path has not been measured yet, an
 - Where: the console's Eval page (`web/src/data/evalRunner.ts`), "Run forced cloud", against project `nirik-fe193` with App Check enforced.
 - What is compared: 8 fields per label (batch code, MFG, EXP, MRP, FSSAI licence, net quantity, veg mark, seal) against `seed/label_manifest.json`, then the deterministic Validator verdict against `expectedVerdict`. Net quantity and FSSAI are normalised as in `docs/CONTRACT.md`.
 - Every FAIL label failed the expected check: `exp_present` (labels 23, 24), `not_expired` (25, plus `shelf_life` as the contract requires), `shelf_life` (26), `fssai_format` (27), `net_qty_match` (28), `seal_intact` (29), `veg_mark` (30). No PASS label produced a failed check.
-- Latency is wall-clock from request to parsed response in the browser, on a home connection in India. Calls were spaced 4.5 s apart to stay under the free-tier limit of 15 requests per minute for `gemini-3.5-flash-lite`; the spacing is not included in the latency.
+- Latency is wall-clock from request to parsed response in the browser (Windows 11 laptop, ordinary broadband; network not characterised). Calls were spaced 4.5 s apart to stay under the free-tier limit of 15 requests per minute for `gemini-3.5-flash-lite`; the spacing is not included in the latency.
 - An earlier unpaced run hit HTTP 429 (free-tier quota) on 11 of 30 labels. Those were quota refusals, not misreads; the 19 that ran were all correct. The eval now paces itself and retries once after Google's `retryDelay`.
 
 ### Caveats
