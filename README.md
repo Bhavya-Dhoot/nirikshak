@@ -2,7 +2,7 @@
 
 **The QC inspector that keeps working in a dead zone.** Built for #BuildHybridAI 2026 with Firebase AI Logic hybrid inference.
 
-[Video](TODO(link)) | [Web console](TODO(link)) | [Android APK](TODO(link))
+[Video](TODO(link)) | [Web console](https://nirik-fe193.web.app) | [Android APK](TODO(link))
 
 `TODO(link)`: replace the three links above with the public YouTube video, the Firebase Hosting URL and the GitHub Release APK before submitting.
 
@@ -64,7 +64,7 @@ No custom backend: Firebase client SDKs only, plus one optional seeding script. 
 
 ## Try it
 ### Web (under 5 minutes, no install)
-1. Open the web console at `TODO(link)` in desktop Chrome.
+1. Open the web console at https://nirik-fe193.web.app in desktop Chrome.
 2. Choose **Join as supervisor** and enter `DEMO-SUPERVISOR`.
 3. Open a seeded batch from the batch list.
 4. Click **Generate CAPA** to get a root-cause and corrective-action report; review it and approve (hold or release).
