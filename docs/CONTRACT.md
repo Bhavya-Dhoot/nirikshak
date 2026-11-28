@@ -130,12 +130,16 @@ createdAt, clientCreatedAt
 ```
 Written in ONE batched write with the batch counter `FieldValue.increment(1)` (`passCount` / `failCount` / `reviewCount`) and, when needed, the `secondOpinion` cloud job. After creation an inspector may change only `secondOpinion`, `defectClass`, `note`, `updatedAt`. The device's verdict is never overwritten; the cloud result lives inside `secondOpinion`.
 
-No local model and offline (Android): T1 cannot run. Save the inspection as `NEEDS_REVIEW`, `inferenceSource: NONE`,
+No local model and offline (Android), or the cloud call hit the Gemini free-tier quota (HTTP 429, routing event reason `QUOTA_FALLBACK`): T1 cannot run. Save the inspection as `NEEDS_REVIEW`, `inferenceSource: NONE`,
 `routingReason: NO_LOCAL_MODEL`, empty `checks`, and queue `so_{id}` with reason `NO_LOCAL_MODEL`. At drain time that job
 re-runs T1 `ONLY_IN_CLOUD` with the stored photo (this is a deferred read, so `imageSent: true` and the routing event
 counts the image), runs the Validator, and stores the outcome in `secondOpinion` with `agreesWithDevice: false`,
 `disagreements: []`, recommendation mapped from the cloud verdict (FAIL -> HOLD_PACK, NEEDS_REVIEW -> REINSPECT,
 PASS -> ACCEPT) and reason `"Deferred cloud read: no on-device model was available offline."`.
+The `NO_LOCAL_MODEL` second-opinion reason therefore covers three cases: no local model while offline, the local model
+busy or over its quota while offline, and the cloud quota being reached (429). If a drained job hits a 429 it is released
+back to `queued` WITHOUT counting the attempt, and the drainer pauses for Google's retry delay (default 30 s) before continuing.
+T2 and T6 on a 429 surface the short message `Cloud quota reached (free tier). Try again in N s.` instead of the raw error.
 
 `SecondOpinion`:
 ```
@@ -151,6 +155,8 @@ model?: string, latencyMs?: number, completedAt?: epoch ms, error?: string
 type, refId, status, attempts, claimedBy: uid | null, createdBy: uid, platform, reason,
 resultId: string | null, error: string | null, createdAt, updatedAt, clientCreatedAt
 ```
+`reason`: `secondOpinion` jobs use the SecondOpinion reason (`LOW_CONFIDENCE`, `CRITICAL`, `SCHEMA_ESCALATE`, `NO_LOCAL_MODEL`);
+`capa` jobs use `FAIL_THRESHOLD` (auto, after the fail count trips) or `MANUAL` (the button); `digest` jobs use `MANUAL`.
 Claim protocol (online only, at drain time): Firestore transaction reads the job; claimable when `status == queued`, or
 `status == error && attempts < 3`, or `status == running && updatedAt older than 5 min`. Claim sets
 `status: running, claimedBy: uid, attempts: attempts + 1, updatedAt`. Finish sets `done` + `resultId`, or `error` + `error`.
@@ -170,9 +176,10 @@ batch `{status: hold|released, statusChangedBy, statusChangedAt, updatedAt}` in 
 
 `routingEvents/{autoId}` - one per routing decision, written fire-and-forget (offline-safe):
 ```
-task, modeRequested: Mode, inferenceSource, reason, latencyMs, tokensEst, model, online: bool, platform,
+task, modeRequested: Mode | null, inferenceSource, reason, latencyMs, tokensEst, model, online: bool, platform,
 bytesToCloud: number, imageSentToCloud: bool, refId: string | null, uid, createdAt, clientCreatedAt
 ```
+`modeRequested` is `null` for `NET` records (no routing decision was made).
 `bytesToCloud` = UTF-8 bytes of the prompt text sent to cloud plus image bytes if sent; 0 for on-device.
 Connectivity: when an Android device comes back online it writes `{task: "NET", reason: "OFFLINE_PERIOD", latencyMs: <offline duration ms>, inferenceSource: "NONE", ...}`. The ledger sums these as offline minutes and excludes `NET` from AI counts.
 

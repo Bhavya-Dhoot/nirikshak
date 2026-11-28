@@ -3,6 +3,8 @@ package app.nirikshak.data
 import android.util.Log
 import app.nirikshak.ai.CallEnv
 import app.nirikshak.ai.HybridRouter
+import app.nirikshak.ai.QuotaException
+import app.nirikshak.ai.quotaRetryMs
 import app.nirikshak.domain.Check
 import app.nirikshak.domain.Reason
 import app.nirikshak.domain.Sku
@@ -15,6 +17,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
@@ -75,7 +78,12 @@ class CloudJobQueue(
                 if (!e.online || !isForeground()) break
                 val next = candidates(s).firstOrNull { it.id !in attempted } ?: break
                 attempted += next.id
-                processOne(s, next)
+                val quotaMs = processOne(s, next)
+                if (quotaMs != null) {
+                    // Free-tier 429: the job went back to queued; wait out Google's delay, then try it again.
+                    attempted -= next.id
+                    delay(quotaMs)
+                }
             }
         } finally {
             _draining.value = false
@@ -95,11 +103,12 @@ class CloudJobQueue(
         rows.filter { relevant(s, it) && !it.pendingWrite && !exhausted(it) }
             .sortedWith(compareBy<JobRow>({ if (it.type == "secondOpinion") 0 else 1 }, { it.clientCreatedAt }))
 
-    private suspend fun processOne(s: Session, row: JobRow) {
+    /** Returns the quota retry delay (ms) when the job hit a 429 and was released, else null. */
+    private suspend fun processOne(s: Session, row: JobRow): Long? {
         val claimed = try { repo.claimJob(s, row.id) } catch (e: CancellationException) { throw e } catch (e: Exception) {
             Log.w(TAG, "claim ${row.id} failed: ${e.message}")
-            return
-        } ?: return
+            return null
+        } ?: return null
         try {
             when (claimed.type) {
                 "secondOpinion" -> runSecondOpinion(s, claimed)
@@ -110,12 +119,19 @@ class CloudJobQueue(
             withContext(NonCancellable) { runCatching { repo.finishJob(s, claimed.id, null, "cancelled") } }
             throw e
         } catch (e: Exception) {
+            val quotaMs = quotaRetryMs(e)
+            if (quotaMs != null) {
+                Log.w(TAG, "job ${claimed.id} hit the cloud quota, released for ${quotaMs} ms")
+                runCatching { repo.releaseJob(s, claimed.id) }
+                return quotaMs
+            }
             Log.w(TAG, "job ${claimed.id} failed: ${e.message}")
             runCatching { repo.finishJob(s, claimed.id, null, e.message ?: e.javaClass.simpleName) }
             if (claimed.type == "secondOpinion" && claimed.attempts >= FirestoreRepo.MAX_ATTEMPTS) {
                 runCatching { markSecondOpinionFailed(s, claimed, e.message ?: "failed") }
             }
         }
+        return null
     }
 
     private suspend fun markSecondOpinionFailed(s: Session, job: ClaimedJob, error: String) {
@@ -145,6 +161,7 @@ class CloudJobQueue(
 
         val so = if (deferred) {
             val o = router.extractT1(bitmap!!, sku, callEnv, cloudOnlyReason = Reason.NO_LOCAL_MODEL)
+            o.quotaRetryMs?.let { throw QuotaException(it) }
             val ex = o.extracted ?: error("cloud read did not produce a valid extraction")
             val v = Validator.validate(ex, sku, date)
             SecondOpinion(

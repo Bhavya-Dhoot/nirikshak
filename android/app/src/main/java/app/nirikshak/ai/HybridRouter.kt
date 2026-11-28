@@ -83,6 +83,7 @@ data class T1Outcome(
     val jobReason: String?,               // SecondOpinion reason when a deferred cloud read must be queued
     val bytesToCloud: Long,
     val imageSentToCloud: Boolean,
+    val quotaRetryMs: Long? = null,       // set when the cloud call hit a 429 (the outcome is then a NO_LOCAL_MODEL deferral)
 )
 
 data class CloudRun<T>(
@@ -109,7 +110,7 @@ class HybridRouter(
 
     private sealed interface Attempt {
         class Got(val text: String, val source: InferenceSource) : Attempt
-        class Failed(val kind: Fail) : Attempt
+        class Failed(val kind: Fail, val quotaMs: Long? = null) : Attempt
     }
 
     private enum class Fail { BUSY, QUOTA, BACKGROUND, LOCAL_UNUSABLE, CLOUD_ERROR }
@@ -117,6 +118,7 @@ class HybridRouter(
     private class Orch<R>(
         val data: R?, val source: InferenceSource, val model: String, val latencyMs: Long, val mode: Mode,
         val reason: Reason, val tokensEst: Int, val jobReason: String?, val bytes: Long, val imageSent: Boolean,
+        val quotaMs: Long? = null,
     )
 
     private val ai by lazy { Firebase.ai(backend = GenerativeBackend.googleAI()) }
@@ -166,7 +168,7 @@ class HybridRouter(
             env = env, forcedCloudReason = cloudOnlyReason, maxOut = T1_MAX_OUT, cloudModelName = env.cfg.cloudLiteModelName,
             parse = { (ExtractionParser.parseT1(it) as? ParseResult.Ok)?.extracted }, onStage = onStage,
         )
-        return T1Outcome(o.data, o.source, o.model, o.latencyMs, o.mode, o.reason, o.tokensEst, o.jobReason, o.bytes, o.imageSent)
+        return T1Outcome(o.data, o.source, o.model, o.latencyMs, o.mode, o.reason, o.tokensEst, o.jobReason, o.bytes, o.imageSent, o.quotaMs)
     }
 
     // ---------------------------------------------------------------- T2
@@ -178,6 +180,7 @@ class HybridRouter(
             forcedCloudReason = null, maxOut = 32, cloudModelName = env.cfg.cloudLiteModelName,
             parse = { ExtractionParser.parseT2(it) }, onStage = {},
         )
+        o.quotaMs?.let { throw QuotaException(it) }
         return RouterRun(o.data ?: DefectClass.OTHER, o.source, o.model, o.latencyMs, o.mode, o.reason, o.tokensEst)
     }
 
@@ -200,7 +203,14 @@ class HybridRouter(
 
     suspend fun explainHindi(failedChecksJson: String, skuName: String, env: CallEnv): RouterRun<String> {
         val prompt = prompts.t6(failedChecksJson, skuName)
-        val r = cloudOnly(Task.T6, prompt, null, env, env.cfg.cloudModelName, jsonOut = false) { it.trim() }
+        val r = try {
+            cloudOnly(Task.T6, prompt, null, env, env.cfg.cloudModelName, jsonOut = false) { it.trim() }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            quotaRetryMs(e)?.let { throw QuotaException(it) }
+            throw e
+        }
         return RouterRun(r.data, InferenceSource.IN_CLOUD, r.model, r.latencyMs, Mode.ONLY_IN_CLOUD, Reason.POLICY, r.tokensEst)
     }
 
@@ -266,10 +276,10 @@ class HybridRouter(
         val imageBytes by lazy { bitmap?.let { jpegSize(it) } ?: 0L }
         val noLocalJob = if (!localUsable) "NO_LOCAL_MODEL" else "SCHEMA_ESCALATE"
 
-        fun done(data: R?, source: InferenceSource, model: String, jobReason: String?, finalReason: Reason): Orch<R> {
+        fun done(data: R?, source: InferenceSource, model: String, jobReason: String?, finalReason: Reason, quotaMs: Long? = null): Orch<R> {
             val ms = SystemClock.elapsedRealtime() - start
             emit(env, RoutingEvent(task, requested, source, finalReason, ms, tokens, model, env.online, bytes, imageSent, env.refId))
-            return Orch(data, source, model, ms, requested, finalReason, tokens, jobReason, bytes, imageSent)
+            return Orch(data, source, model, ms, requested, finalReason, tokens, jobReason, bytes, imageSent, quotaMs)
         }
 
         if (mode == Mode.QUEUE) return done(null, InferenceSource.NONE, "", "NO_LOCAL_MODEL", reason)
@@ -316,6 +326,8 @@ class HybridRouter(
                         mode = Mode.ONLY_IN_CLOUD
                         prompt = full
                     } else {
+                        // Free-tier 429: keep the inspector working by deferring exactly like "no local model".
+                        attempt.quotaMs?.let { return done(null, InferenceSource.NONE, "", "NO_LOCAL_MODEL", Reason.QUOTA_FALLBACK, it) }
                         return done(null, InferenceSource.NONE, "", noLocalJob, reason)
                     }
                 }
@@ -354,7 +366,7 @@ class HybridRouter(
         throw e
     } catch (e: Exception) {
         Log.w(TAG, "cloud failure: ${e.javaClass.simpleName} ${e.message}")
-        Attempt.Failed(Fail.CLOUD_ERROR)
+        Attempt.Failed(Fail.CLOUD_ERROR, quotaRetryMs(e))
     }
 
     /**
@@ -389,6 +401,7 @@ class HybridRouter(
                 throw e
             } catch (e: Exception) {
                 if (OnDeviceErrors.isRoutingFailure(OnDeviceErrors.classify(e))) throw e
+                if (quotaRetryMs(e) != null) throw e   // a 429 would only burn another request on the fallback path
                 objectPathFailed = true
                 Log.w(TAG, "generateObject failed, trying generateContent: ${e.javaClass.simpleName} ${e.message}")
             }
