@@ -20,11 +20,11 @@ Deadline: Nov 30, 2026, 2:00 PM PT = Dec 1, 3:30 AM IST (Dec 1, 02:00 GMT+4). Ke
 - [ ] No commits needed after the deadline
 
 ## Video
-- [ ] 3:00 or less
+- [x] 3:00 or less (2:25)
 - [ ] Public on YouTube (not unlisted-private)
-- [ ] English voice or English subtitles
-- [ ] Shows Android and Web actually running
-- [ ] No third-party music or logos without rights
+- [x] English voice or English subtitles (both)
+- [x] Shows Android and Web actually running
+- [x] No third-party music or logos without rights (music made in code, no logos)
 
 ## Devpost form
 - [ ] Platform selected: Android (and Web if allowed)
