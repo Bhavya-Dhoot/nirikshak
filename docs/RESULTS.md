@@ -30,6 +30,7 @@ Not a 30-label run; single scans during the end-to-end test, all `Cloud (no loca
 - Online FAIL labels 24, 27 and 30: FAIL in 3.7 s, 2.9 s and 2.3 s, each failing the expected check.
 - Offline (airplane mode, Wi-Fi off): labels 24 and 27 saved as REVIEW with a queued cloud read; the queue survived a force-stop; on reconnect both drained in about 20 s and the cloud reads found `exp_present` and `fssai_format` failures. A `NET` event recorded the 23.9 s offline period.
 - CAPA: the third FAIL on batch `B-OC-2611A` queued `capa_B-OC-2611A`; the phone ran T4 on `gemini-3.8-flash` (159 s) and wrote a draft report recommending HOLD with three cited root causes. Approving it with Hold in the Chrome console put the phone's batch banner on HOLD.
+- Second run, recorded for the demo video (batch `B-MB-2611A`): two packs scanned offline were saved as REVIEW; after reconnect their cloud reads returned FAIL (`not_expired` and `shelf_life` on a bar that expired 2026-11-23; `net_qty_match` on the other). The next online scan failed `net_qty_match`, making the third FAIL; the CAPA was approved in the console and the phone showed HOLD. Batch counters ended at 3 PASS, 3 FAIL, 0 REVIEW. This run exposed a display bug (the offline packs still showed REVIEW), fixed in v1.0.1.
 
 ### Caveats
 - The seed labels are clean synthetic renders with large type (`seed/generate_labels.py`). Real pack photos (glare, curvature, small print) will score lower. These numbers show the pipeline works end to end, not field accuracy on real packs.
