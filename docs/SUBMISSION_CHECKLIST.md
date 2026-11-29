@@ -27,11 +27,11 @@ Deadline: Nov 30, 2026, 2:00 PM PT = Dec 1, 3:30 AM IST (Dec 1, 02:00 GMT+4). Ke
 - [x] No third-party music or logos without rights (music made in code, no logos)
 
 ## Devpost form
-- [ ] Platform selected: Android (and Web if allowed)
-- [ ] Description: Firebase AI Logic usage, features, value proposition
-- [ ] Repo URL, hosted URL, APK link, video URL
-- [ ] Statement that it is a new project; libraries disclosed
-- [ ] Team members added
+- [x] Platform selected: Android (and Web if allowed) (both selected in the Devpost draft)
+- [x] Description: Firebase AI Logic usage, features, value proposition (Devpost draft filled)
+- [ ] Repo URL, hosted URL, APK link, video URL (all in the draft except the video URL)
+- [x] Statement that it is a new project; libraries disclosed
+- [x] Team members added (two on Devpost)
 - [ ] Submitted, not left as draft
 
 ## Eligibility
