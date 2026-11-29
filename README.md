@@ -2,7 +2,7 @@
 
 **The QC inspector that keeps working in a dead zone.** Built for #BuildHybridAI 2026 with Firebase AI Logic hybrid inference.
 
-[Video](TODO(link)) | [Web console](https://nirik-fe193.web.app) | [Android APK](https://github.com/Bhavya-Dhoot/nirikshak/releases/download/v1.0.0/nirikshak-v1.0.0.apk) | [Measured results](docs/RESULTS.md)
+[Video](TODO(link)) | [Web console](https://nirik-fe193.web.app) | [Android APK](https://github.com/Bhavya-Dhoot/nirikshak/releases/download/v1.0.1/nirikshak-v1.0.1.apk) | [Measured results](docs/RESULTS.md)
 
 *Nirikshak* is Hindi for "inspector".
 
@@ -72,7 +72,7 @@ No custom backend: Firebase client SDKs only, plus one optional seeding script. 
 If the console shows no data, the demo org has not been seeded; see "Run locally".
 
 ### Android
-1. Install the [APK from the v1.0.0 release](https://github.com/Bhavya-Dhoot/nirikshak/releases/tag/v1.0.0) (allow installs from unknown sources). This build uses the App Check debug provider so that sideloaded installs can reach the AI backend (see Data and privacy).
+1. Install the [APK from the v1.0.1 release](https://github.com/Bhavya-Dhoot/nirikshak/releases/tag/v1.0.1) (allow installs from unknown sources). This build uses the App Check debug provider so that sideloaded installs can reach the AI backend (see Data and privacy).
 2. Sign in with Google, email, phone or **Try the demo (no account)**. For phone, the test number `+91 99999 00001` with code `123456` works without an SMS.
 3. **Join demo plant** with `DEMO-PLANT`.
 4. Open the Model screen to see whether on-device Gemini Nano is available on your phone.
