@@ -84,12 +84,12 @@ export default function Ledger() {
           <div className="body">
             <div className="chart-box" style={{ height: 160 }} aria-hidden="true">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={lat} layout="vertical" margin={{ left: 8, right: 40 }}>
+                <BarChart data={lat} layout="vertical" margin={{ left: 8, right: 64 }}>
                   <CartesianGrid horizontal={false} {...gridProps} />
-                  <XAxis type="number" tick={axisNum} stroke={inkLine} unit=" ms" />
+                  <XAxis type="number" tick={axisNum} stroke={inkLine} tickFormatter={(v: number) => fmtMs(v)} />
                   <YAxis type="category" dataKey="name" width={90} tick={axisCat} stroke={inkLine} />
                   <Tooltip contentStyle={tip} cursor={{ fill: "var(--marker-1)" }} />
-                  <Bar dataKey="ms" name="Median ms" isAnimationActive={false} shape={<MarkerBar />} label={{ position: "right", fill: "var(--ink)", fontSize: 12, fontFamily: "var(--font-data)" }}>
+                  <Bar dataKey="ms" name="Median ms" isAnimationActive={false} shape={<MarkerBar />} label={{ position: "right", formatter: (v) => fmtMs(Number(v)), fill: "var(--ink)", fontSize: 12, fontFamily: "var(--font-data)" }}>
                     {lat.map((s) => <Cell key={s.name} fill={s.fill} />)}
                   </Bar>
                 </BarChart>
