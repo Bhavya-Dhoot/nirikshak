@@ -6,6 +6,7 @@ import { parseT1, parseT2 } from "./parse";
 import { estimateTokens } from "../ai/tokenEstimator";
 import { DEFAULT_CONFIG, afterT1, decide, onSchemaFailure, shouldQueueCapa, type RoutingConfig } from "../ai/routingPolicy";
 import type { Extracted, Sku } from "./models";
+import { resolvedFailedChecks, resolvedVerdict } from "./resolved";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const V = vectors as any;
@@ -77,5 +78,14 @@ describe("parse", () => {
 describe("parseT2", () => {
   for (const c of V.parseT2) {
     it(c.raw, () => expect(parseT2(c.raw)).toBe(c.expect));
+  }
+});
+
+describe("resolvedVerdict", () => {
+  for (const c of V.resolvedVerdict) {
+    it(c.name, () => {
+      expect(resolvedVerdict(c.in)).toBe(c.expect.verdict);
+      expect(resolvedFailedChecks(c.in)).toEqual(c.expect.failedChecks);
+    });
   }
 });

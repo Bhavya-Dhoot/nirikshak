@@ -3,6 +3,7 @@ import type { Check, Inspection, Sku, Task } from "../domain/models";
 import type { CapaReport } from "../domain/models";
 import { estimateTokens } from "./tokenEstimator";
 import type { RoutingConfig } from "./routingPolicy";
+import { resolvedFailedChecks, resolvedVerdict } from "../domain/resolved";
 import { fillPrompt, promptTemplate } from "./prompts";
 
 /** T1/T2/T5 are the on-device-preferred (lite) tasks; T3/T4/T6 use the full cloud model. */
@@ -25,13 +26,13 @@ export interface InspectionSummary {
 export const MAX_CAPA_INSPECTIONS = 200;
 
 export function summariseInspections(
-  list: Array<Pick<Inspection, "verdict" | "checks" | "defectClass" | "note" | "clientCreatedAt"> & { id: string }>,
+  list: Array<Pick<Inspection, "verdict" | "checks" | "defectClass" | "note" | "clientCreatedAt"> & Partial<Pick<Inspection, "extracted" | "secondOpinion">> & { id: string }>,
 ): InspectionSummary[] {
   return list.slice(0, MAX_CAPA_INSPECTIONS).map((i) => ({
     id: i.id,
     clientCreatedAt: i.clientCreatedAt,
-    verdict: i.verdict,
-    failedChecks: (i.checks ?? []).filter((c) => !c.pass).map((c) => c.id),
+    verdict: resolvedVerdict(i),
+    failedChecks: resolvedFailedChecks(i),
     defectClass: i.defectClass ?? null,
     note: i.note ?? null,
   }));

@@ -5,7 +5,14 @@ import app.nirikshak.ai.RoutingPolicy
 import app.nirikshak.ai.Platform
 import app.nirikshak.ai.RouteInput
 import app.nirikshak.ai.TokenEstimator
+import app.nirikshak.data.InspectionRecord
+import app.nirikshak.data.SecondOpinion
+import app.nirikshak.data.resolvedFailedChecks
+import app.nirikshak.data.resolvedVerdict
+import app.nirikshak.domain.Check
 import app.nirikshak.domain.DefectClass
+import app.nirikshak.domain.Reason
+import app.nirikshak.domain.Verdict
 import app.nirikshak.domain.ExtractionParser
 import app.nirikshak.domain.Extracted
 import app.nirikshak.domain.InferenceSource
@@ -172,6 +179,28 @@ class VectorsTest {
     fun parseT2() = run("parseT2", root["parseT2"]!!.jsonArray) { c ->
         val raw = c["raw"]!!.jsonPrimitive.content
         assertEquals("class for '$raw'", DefectClass.valueOf(c["expect"]!!.jsonPrimitive.content), ExtractionParser.parseT2(raw))
+    }
+
+    @Test
+    fun resolvedVerdict() = run("resolvedVerdict", root["resolvedVerdict"]!!.jsonArray) { c ->
+        fun checks(a: JsonElement?) = (a as? JsonArray)?.map { Check(it.jsonObject["id"]!!.jsonPrimitive.content, it.jsonObject["pass"]!!.jsonPrimitive.booleanOrNull!!, "") }
+        val i = c["in"]!!.jsonObject
+        val so = (i["secondOpinion"] as? JsonObject)?.let {
+            SecondOpinion(
+                status = it["status"]!!.jsonPrimitive.content, reason = "NO_LOCAL_MODEL", imageSent = true, queuedAt = 0L,
+                checks = checks(it["checks"]), verdict = it["verdict"].strOrNull()?.let { v -> Verdict.valueOf(v) },
+            )
+        }
+        val rec = InspectionRecord(
+            id = "x", batchId = "b", skuId = "s", line = "L1", shift = "A",
+            extracted = if (i["extracted"] is JsonObject) Extracted(confidence = 0.9) else null, checks = checks(i["checks"])!!,
+            verdict = Verdict.valueOf(i["verdict"]!!.jsonPrimitive.content), severity = Severity.NONE, confidence = null,
+            inferenceSource = InferenceSource.NONE, model = "", latencyMs = 0, tokensEst = 0, routingReason = Reason.NO_LOCAL_MODEL,
+            createdOffline = true, defectClass = null, note = null, secondOpinion = so, clientCreatedAt = 0L, synced = true, localImagePath = null,
+        )
+        val exp = c["expect"]!!.jsonObject
+        assertEquals("verdict", exp["verdict"]!!.jsonPrimitive.content, resolvedVerdict(rec).name)
+        assertEquals("failedChecks", exp["failedChecks"]!!.jsonArray.map { it.jsonPrimitive.content }, resolvedFailedChecks(rec))
     }
 
     companion object {

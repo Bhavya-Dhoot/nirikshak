@@ -6,6 +6,7 @@ import type { Inspection, Sku, Verdict } from "../domain/models";
 import { useLive } from "../hooks/useLive";
 import { useApp } from "../hooks/app";
 import { InspectionTable } from "../components/InspectionTable";
+import { resolvedVerdict } from "../domain/resolved";
 import { EmptyState, ErrorState, LoadingState, PageHead } from "../components/States";
 import { Icon, NumberCircle, Stamp, Tag, WobblyBox, type IconName, type StampTone } from "../components/doodle";
 
@@ -51,11 +52,11 @@ export default function Feed() {
   const all = insp.data ?? [];
   const lines = [...new Set([...(batches.data ?? []).map((b) => b.line), ...all.map((i) => i.line)])].sort();
   const scoped = all.filter((i) => (!line || i.line === line) && (!sku || i.skuId === sku));
-  const rows = scoped.filter((i) => !verdict || i.verdict === verdict);
+  const rows = scoped.filter((i) => !verdict || resolvedVerdict(i) === verdict);
   const counts = {
-    pass: scoped.filter((i) => i.verdict === "PASS").length,
-    fail: scoped.filter((i) => i.verdict === "FAIL").length,
-    review: scoped.filter((i) => i.verdict === "NEEDS_REVIEW").length,
+    pass: scoped.filter((i) => resolvedVerdict(i) === "PASS").length,
+    fail: scoped.filter((i) => resolvedVerdict(i) === "FAIL").length,
+    review: scoped.filter((i) => resolvedVerdict(i) === "NEEDS_REVIEW").length,
     queued: scoped.filter((i) => i.secondOpinion?.status === "queued" || i.secondOpinion?.status === "running").length,
   };
 

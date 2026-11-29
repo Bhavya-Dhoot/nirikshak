@@ -130,6 +130,8 @@ createdAt, clientCreatedAt
 ```
 Written in ONE batched write with the batch counter `FieldValue.increment(1)` (`passCount` / `failCount` / `reviewCount`) and, when needed, the `secondOpinion` cloud job. After creation an inspector may change only `secondOpinion`, `defectClass`, `note`, `updatedAt`. The device's verdict is never overwritten; the cloud result lives inside `secondOpinion`.
 
+**Resolved verdict.** `resolvedVerdict(inspection)` is `secondOpinion.verdict` when ALL hold: `extracted == null` (deferred read), stored `verdict == NEEDS_REVIEW`, `secondOpinion.status == "done"`, and `secondOpinion.verdict` is `PASS` or `FAIL`; otherwise the stored `verdict`. `resolvedFailedChecks` is the failed check ids of `secondOpinion.checks` when resolved, else of `checks`. This is the same condition that moves the batch counter from review to the cloud verdict (`CloudJobQueue.runSecondOpinion`). It is a display/input rule only (stored `verdict` is untouched), used by the Android History badge and result stamp, the T4 CAPA input on both platforms, and the web feed, batch page and inspection table. Vectors: `resolvedVerdict` in `shared/test_vectors.json`.
+
 No local model and offline (Android), or the cloud call hit the Gemini free-tier quota (HTTP 429, routing event reason `QUOTA_FALLBACK`): T1 cannot run. Save the inspection as `NEEDS_REVIEW`, `inferenceSource: NONE`,
 `routingReason: NO_LOCAL_MODEL`, empty `checks`, and queue `so_{id}` with reason `NO_LOCAL_MODEL`. At drain time that job
 re-runs T1 `ONLY_IN_CLOUD` with the stored photo (this is a deferred read, so `imageSent: true` and the routing event

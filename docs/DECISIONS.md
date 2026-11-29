@@ -191,3 +191,10 @@ Why: the founder asked for minimal cost. The project is on Spark with billing di
 **T6 (Hindi explainer) uses the fast cloud model.**
 Why: measured on the same prompt, `gemini-3.8-flash` took 87 s (default thinking) and 56.8 s (thinking LOW; MINIMAL is rejected with 400), while `gemini-3.5-flash-lite` answered in 1.1 s with usable Hindi. The inspector waits for T6, so it now uses `cloud_lite_model_name`. T3 and T4 run in the background queue and keep the stronger `cloud_model_name`.
 Evidence: live timings from the console on 2026-11-29; `web/src/ai/tasks.ts`, `android/.../ai/HybridRouter.kt`.
+
+**A deferred cloud read's verdict is shown and used, without overwriting the stored verdict.**
+Why: during the recorded end-to-end run (batch `B-MB-2611A`), two packs scanned offline were stored as REVIEW; on reconnect their cloud reads returned FAIL (`not_expired` + `shelf_life`, and `net_qty_match`) and the batch counters moved, but History, the console Feed and the CAPA (T4) input still showed REVIEW, so the CAPA called them "unresolved review flags". Both platforms now compute `resolvedVerdict` (CONTRACT "Resolved verdict", shared vectors `resolvedVerdict`) and use it for display, Feed counts and the T4 input. The device's stored verdict stays unchanged, as the contract requires.
+Evidence: Firestore inspections for `B-MB-2611A` on 2026-11-29; `web/src/domain/resolved.ts`, `android/.../data/Contracts.kt`.
+
+**The "Saved offline" note shows only for packs created offline.**
+Why: an online scan is `synced == false` for about half a second until Firestore acknowledges the write, so the note flashed "Saved offline. Will sync when the network is back." under an Online header.

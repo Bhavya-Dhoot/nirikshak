@@ -5,6 +5,7 @@ import { api } from "../data";
 import type { WithId } from "../data/api";
 import type { Batch as BatchDoc, Capa as CapaDoc, Inspection, Sku } from "../domain/models";
 import { DEFECT_LABELS } from "../domain/taxonomy";
+import { isCloudResolved, resolvedVerdict } from "../domain/resolved";
 import { useLive } from "../hooks/useLive";
 import { useApp } from "../hooks/app";
 import { InspectionTable } from "../components/InspectionTable";
@@ -78,11 +79,11 @@ export default function Batch() {
 
   const rows = [...(insp.data ?? [])].sort((x, y) => y.clientCreatedAt - x.clientCreatedAt);
   const total = rows.length;
-  const failures = rows.filter((r) => r.verdict === "FAIL");
+  const failures = rows.filter((r) => resolvedVerdict(r) === "FAIL");
   const byDefect: Record<string, number> = {};
   for (const f of failures) { const k = f.defectClass ? DEFECT_LABELS[f.defectClass] : "Unclassified"; byDefect[k] = (byDefect[k] ?? 0) + 1; }
   const byCheck: Record<string, number> = {};
-  for (const r of rows) for (const c of r.checks) if (!c.pass && c.severity !== "REVIEW") byCheck[checkLabel(c.id)] = (byCheck[checkLabel(c.id)] ?? 0) + 1;
+  for (const r of rows) for (const c of (isCloudResolved(r) ? r.secondOpinion?.checks ?? [] : r.checks)) if (!c.pass && c.severity !== "REVIEW") byCheck[checkLabel(c.id)] = (byCheck[checkLabel(c.id)] ?? 0) + 1;
   const toData = (o: Record<string, number>) => Object.entries(o).map(([name, value]) => ({ name, value })).sort((a, c) => c.value - a.value);
   const passRate = total ? b.passCount / (b.passCount + b.failCount + b.reviewCount || 1) : null;
   const threshold = routing?.config.capa_trigger_fail_count ?? 3;
@@ -145,7 +146,7 @@ export default function Batch() {
                   <span className="hint">{label}</span>
                   <div className="track">
                     <HandLine seed={`lane-${v}`} />
-                    {rows.filter((r) => r.verdict === v).map((r) => (
+                    {rows.filter((r) => resolvedVerdict(r) === v).map((r) => (
                       <span key={r.id} className={`dot ${cls}`} style={{ left: `${total === 1 ? 50 : 3 + ((r.clientCreatedAt - t0) / span) * 94}%` }} title={`${fmtTime(r.clientCreatedAt)} ${r.id}`}><Icon name={v === "PASS" ? "check" : v === "FAIL" ? "cross" : "eye"} size={12} strokeWidth={3} /></span>
                     ))}
                   </div>

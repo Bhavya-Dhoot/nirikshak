@@ -195,9 +195,11 @@ class CloudJobQueue(
         repo.writeSecondOpinion(s, rec.id, so)
         // A deferred read resolves a pack that was counted as REVIEW: move the batch count to the cloud verdict so a
         // cluster of failures found after an offline shift still triggers a CAPA. The device's own verdict is unchanged.
-        if (deferred && rec.verdict == Verdict.NEEDS_REVIEW && so.verdict != null && so.verdict != Verdict.NEEDS_REVIEW) {
-            repo.moveBatchCount(s, rec.batchId, from = Verdict.NEEDS_REVIEW, to = so.verdict)
-            if (so.verdict == Verdict.FAIL) repo.queueCapaIfNeeded(s, rec.batchId, base.cfg.capaTriggerFailCount)
+        // Same condition as resolvedVerdict(); the stored record still has the pre-job secondOpinion, so test the new one.
+        val resolved = rec.copy(secondOpinion = so).cloudResolvedVerdict()
+        if (deferred && resolved != null) {
+            repo.moveBatchCount(s, rec.batchId, from = Verdict.NEEDS_REVIEW, to = resolved)
+            if (resolved == Verdict.FAIL) repo.queueCapaIfNeeded(s, rec.batchId, base.cfg.capaTriggerFailCount)
         }
         repo.finishJob(s, job.id, rec.id, null)
     }
@@ -218,8 +220,8 @@ class CloudJobQueue(
                 add(buildJsonObject {
                     put("id", r.id)
                     put("time", Instant.ofEpochMilli(r.clientCreatedAt).toString())
-                    put("verdict", r.verdict.name)
-                    put("failedChecks", buildJsonArray { r.checks.filter { !it.pass }.forEach { add(kotlinx.serialization.json.JsonPrimitive(it.id)) } })
+                    put("verdict", resolvedVerdict(r).name)
+                    put("failedChecks", buildJsonArray { resolvedFailedChecks(r).forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
                     put("defectClass", r.defectClass?.name)
                     put("note", r.note)
                 })

@@ -44,6 +44,8 @@ import app.nirikshak.R
 import app.nirikshak.data.AppGraph
 import app.nirikshak.data.InspectStage
 import app.nirikshak.data.InspectionRecord
+import app.nirikshak.data.cloudResolvedVerdict
+import app.nirikshak.data.resolvedVerdict
 import app.nirikshak.data.ModelState
 import app.nirikshak.data.OfflineException
 import app.nirikshak.data.RouterRun
@@ -172,7 +174,7 @@ private fun Detail(graph: AppGraph, rec: InspectionRecord, onNextPack: () -> Uni
 
         val skuName = skus.firstOrNull { it.id == rec.skuId }?.name ?: rec.skuId
         VerdictHeader(
-            rec.verdict, arrive = arrive,
+            resolvedVerdict(rec), arrive = arrive,
             subtitle = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("$skuName · ", style = MaterialTheme.typography.bodyLarge)
@@ -190,7 +192,7 @@ private fun Detail(graph: AppGraph, rec: InspectionRecord, onNextPack: () -> Uni
             }
             SeverityTag(rec.severity, Modifier.align(Alignment.CenterVertically))
         }
-        if (rec.createdOffline || !rec.synced) {
+        if (rec.createdOffline) {
             StickyNote(Modifier.fillMaxWidth(), rotation = 0.8f, seed = 37) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(DoodleIcons.CloudOff, null, Modifier.size(22.dp), tint = app.nirikshak.ui.doodle.NoteInk)

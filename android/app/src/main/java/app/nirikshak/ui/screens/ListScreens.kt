@@ -49,6 +49,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.nirikshak.data.AppGraph
 import app.nirikshak.data.EvalRow
 import app.nirikshak.data.InspectionRecord
+import app.nirikshak.data.cloudResolvedVerdict
+import app.nirikshak.data.resolvedVerdict
 import app.nirikshak.ui.EvalPath
 import app.nirikshak.ui.EvalSummary
 import app.nirikshak.ui.EvalViewModel
@@ -97,7 +99,7 @@ private fun HistoryRow(r: InspectionRecord, skuName: String, modelState: app.nir
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                VerdictBadge(r.verdict, seed = seed)
+                VerdictBadge(resolvedVerdict(r), seed = seed)
                 Spacer(Modifier.weight(1f))
                 Text(SimpleDateFormat("HH:mm:ss", Locale.US).format(Date(r.clientCreatedAt)), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
             }
@@ -121,7 +123,7 @@ private fun HistoryRow(r: InspectionRecord, skuName: String, modelState: app.nir
             }
             r.secondOpinion?.let {
                 Text(
-                    when (it.status) { "done" -> "Cloud second opinion received"; "error" -> "Cloud second opinion failed"; else -> "Cloud second opinion queued" },
+                    when (it.status) { "done" -> r.cloudResolvedVerdict()?.let { v -> "Cloud read: ${v.name} (was REVIEW offline)" } ?: "Cloud second opinion received"; "error" -> "Cloud second opinion failed"; else -> "Cloud second opinion queued" },
                     style = MaterialTheme.typography.bodySmall, color = nk.inkSoft,
                 )
             }

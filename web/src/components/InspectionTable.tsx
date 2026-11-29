@@ -8,6 +8,7 @@ import { SecondOpinionDiff } from "./SecondOpinionDiff";
 import { checkLabel, fmtMs, fmtTime, inspectionChip, secondOpinionSummary } from "./format";
 import { DEFECT_LABELS } from "../domain/taxonomy";
 import { Icon } from "./doodle";
+import { isCloudResolved, resolvedFailedChecks, resolvedVerdict } from "../domain/resolved";
 
 interface Props {
   rows: WithId<Inspection>[];
@@ -75,7 +76,7 @@ export function InspectionTable({ rows, skuNames, showBatch = true, fresh, initi
         <tbody>
           {rows.map((i) => {
             const isOpen = open.has(i.id);
-            const failed = i.checks.filter((c) => !c.pass);
+            const failed = resolvedFailedChecks(i);
             return (
               <Fragment key={i.id}>
                 <tr id={`insp-${i.id}`} className={`${fresh?.has(i.id) ? "fresh" : ""}${isOpen ? " expanded" : ""}`}>
@@ -88,9 +89,9 @@ export function InspectionTable({ rows, skuNames, showBatch = true, fresh, initi
                   <td>{i.line}</td>
                   {showBatch && <td><Link to={`/batch/${i.batchId}`}>{i.batchId}</Link></td>}
                   <td>{skuNames[i.skuId] ?? i.skuId}</td>
-                  <td><VerdictBadge verdict={i.verdict} /></td>
+                  <td><VerdictBadge verdict={resolvedVerdict(i)} />{isCloudResolved(i) && <div className="faint">cloud read</div>}</td>
                   <td><span className={`sev ${i.severity}`}>{i.severity === "NONE" ? "-" : i.severity.toLowerCase()}</span></td>
-                  <td className="wrap" style={{ minWidth: 160 }}>{failed.length ? failed.map((c) => checkLabel(c.id)).join(", ") : <span className="muted">none</span>}</td>
+                  <td className="wrap" style={{ minWidth: 160 }}>{failed.length ? failed.map((id) => checkLabel(id)).join(", ") : <span className="muted">none</span>}</td>
                   <td className="num">{i.confidence == null ? "-" : i.confidence.toFixed(2)}</td>
                   <td><SourceChip {...inspectionChip(i)} /></td>
                   <td className="num">{i.inferenceSource === "NONE" ? "-" : fmtMs(i.latencyMs)}</td>

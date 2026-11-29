@@ -110,5 +110,13 @@
     {"raw": "underfill", "expect": "UNDERFILL"},
     {"raw": "The class is FOREIGN_MATTER.", "expect": "FOREIGN_MATTER"},
     {"raw": "no idea", "expect": "OTHER"}
+  ],
+  "resolvedVerdict": [
+    {"name": "deferred FAIL resolved", "in": {"extracted": null, "verdict": "NEEDS_REVIEW", "checks": [], "secondOpinion": {"status": "done", "verdict": "FAIL", "checks": [{"id": "not_expired", "pass": false}, {"id": "net_qty_match", "pass": false}, {"id": "legible", "pass": true}]}}, "expect": {"verdict": "FAIL", "failedChecks": ["not_expired", "net_qty_match"]}},
+    {"name": "deferred PASS resolved", "in": {"extracted": null, "verdict": "NEEDS_REVIEW", "checks": [], "secondOpinion": {"status": "done", "verdict": "PASS", "checks": [{"id": "not_expired", "pass": true}, {"id": "legible", "pass": true}]}}, "expect": {"verdict": "PASS", "failedChecks": []}},
+    {"name": "deferred still queued", "in": {"extracted": null, "verdict": "NEEDS_REVIEW", "checks": [], "secondOpinion": {"status": "queued"}}, "expect": {"verdict": "NEEDS_REVIEW", "failedChecks": []}},
+    {"name": "deferred cloud NEEDS_REVIEW stays review", "in": {"extracted": null, "verdict": "NEEDS_REVIEW", "checks": [], "secondOpinion": {"status": "done", "verdict": "NEEDS_REVIEW", "checks": [{"id": "legible", "pass": false}]}}, "expect": {"verdict": "NEEDS_REVIEW", "failedChecks": []}},
+    {"name": "non-deferred REVIEW with done FAIL second opinion stays REVIEW", "in": {"extracted": {"legibility": "POOR"}, "verdict": "NEEDS_REVIEW", "checks": [{"id": "legible", "pass": false}], "secondOpinion": {"status": "done", "verdict": "FAIL", "checks": [{"id": "not_expired", "pass": false}]}}, "expect": {"verdict": "NEEDS_REVIEW", "failedChecks": ["legible"]}},
+    {"name": "device FAIL stays FAIL", "in": {"extracted": {"legibility": "GOOD"}, "verdict": "FAIL", "checks": [{"id": "seal_intact", "pass": false}, {"id": "legible", "pass": true}], "secondOpinion": null}, "expect": {"verdict": "FAIL", "failedChecks": ["seal_intact"]}}
   ]
 }

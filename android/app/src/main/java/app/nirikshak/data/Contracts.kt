@@ -87,6 +87,17 @@ data class InspectionRecord(
     val localImagePath: String?,    // app-private file; never uploaded unless second_opinion_send_image
 )
 
+/** The cloud verdict of a deferred read (no on-device read, stored REVIEW) once it is PASS or FAIL; null otherwise. The stored verdict is never overwritten. */
+fun InspectionRecord.cloudResolvedVerdict(): Verdict? {
+    val so = secondOpinion
+    return if (extracted == null && verdict == Verdict.NEEDS_REVIEW && so?.status == "done" && (so.verdict == Verdict.PASS || so.verdict == Verdict.FAIL)) so.verdict else null
+}
+
+fun resolvedVerdict(r: InspectionRecord): Verdict = r.cloudResolvedVerdict() ?: r.verdict
+
+fun resolvedFailedChecks(r: InspectionRecord): List<String> =
+    (if (r.cloudResolvedVerdict() != null) r.secondOpinion?.checks.orEmpty() else r.checks).filter { !it.pass }.map { it.id }
+
 data class RouterRun<T>(
     val data: T, val inferenceSource: InferenceSource, val model: String, val latencyMs: Long,
     val mode: Mode, val reason: Reason, val tokensEst: Int,
