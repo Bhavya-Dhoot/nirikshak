@@ -36,4 +36,4 @@ Deadline: Nov 30, 2026, 2:00 PM PT = Dec 1, 3:30 AM IST (Dec 1, 02:00 GMT+4). Ke
 
 ## Eligibility
 - [x] Entrant above age of majority, resident in an eligible country (confirmed by the entrants on Devpost)
-- [ ] If any employer connection exists, employer is aware; entry is solely owned by the entrant
+- [x] No employer connection (confirmed by the entrants); entry is solely owned by the entrants
