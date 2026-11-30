@@ -21,7 +21,7 @@ Deadline: Nov 30, 2026, 2:00 PM PT = Dec 1, 3:30 AM IST (Dec 1, 02:00 GMT+4). Ke
 
 ## Video
 - [x] 3:00 or less (2:25)
-- [x] On YouTube: Unlisted by choice (Devpost accepts public or unlisted with no password)
+- [x] Public on YouTube (verified logged out)
 - [x] English voice or English subtitles (both)
 - [x] Shows Android and Web actually running
 - [x] No third-party music or logos without rights (music made in code, no logos)
