@@ -35,5 +35,5 @@ Deadline: Nov 30, 2026, 2:00 PM PT = Dec 1, 3:30 AM IST (Dec 1, 02:00 GMT+4). Ke
 - [x] Submitted, not left as draft (Devpost: Submitted, 5/5 steps, https://devpost.com/software/nirikshak-uj3mex)
 
 ## Eligibility
-- [ ] Entrant above age of majority, resident in an eligible country
+- [x] Entrant above age of majority, resident in an eligible country (confirmed by the entrants on Devpost)
 - [ ] If any employer connection exists, employer is aware; entry is solely owned by the entrant
