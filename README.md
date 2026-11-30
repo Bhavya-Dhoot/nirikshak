@@ -2,7 +2,7 @@
 
 **The QC inspector that keeps working in a dead zone.** Built for #BuildHybridAI 2026 with Firebase AI Logic hybrid inference.
 
-[Video](TODO(link)) | [Web console](https://nirik-fe193.web.app) | [Android APK](https://github.com/Bhavya-Dhoot/nirikshak/releases/download/v1.0.1/nirikshak-v1.0.1.apk) | [Measured results](docs/RESULTS.md)
+[Video](https://youtu.be/TUSz_OVPIIc) | [Web console](https://nirik-fe193.web.app) | [Android APK](https://github.com/Bhavya-Dhoot/nirikshak/releases/download/v1.0.1/nirikshak-v1.0.1.apk) | [Measured results](docs/RESULTS.md)
 
 *Nirikshak* is Hindi for "inspector".
 

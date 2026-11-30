@@ -49,7 +49,7 @@ firebase-ai-logic, gemini-nano, gemini, android, kotlin, jetpack-compose, camera
 - Repo: https://github.com/Bhavya-Dhoot/nirikshak
 - Web console: https://nirik-fe193.web.app
 - Android APK: https://github.com/Bhavya-Dhoot/nirikshak/releases/download/v1.0.1/nirikshak-v1.0.1.apk
-- Video: TODO(link)
+- Video: https://youtu.be/TUSz_OVPIIc
 
 ## Disclosure
 New project built during the submission period. Open-source libraries only. No employer code or data.
